@@ -42,15 +42,11 @@ public class Main {
         String identifier = """
                 +--------------------------------+
                 ID pracownika - %s
-                Kwota - %d %02d zł
+                Kwota - %d,%02d zł
                 +--------------------------------+
-                """.formatted(
-                login,
-                PLN,
-                cent
-        );
+                """;
 
-        System.out.println(identifier);
+        System.out.printf(identifier, login, PLN, cent);
 
         // 5
         System.out.println(email.contains("@"));
