@@ -25,14 +25,14 @@ public class Main {
         String login = (firstName.charAt(0) + lastName).toLowerCase();
         System.out.println("Login " + login);
         int atIndex = email.indexOf("@");
-        String maskedEmail = email.substring(0, 2) + email.substring(atIndex);
+        String maskedEmail = email.substring(0, 2) + "***" + email.substring(atIndex);
         System.out.println("MaskedEmail " + maskedEmail);
 
         // 3
         int age = Year.now().getValue() - Integer.parseInt(birthYear);
         System.out.println("Wiek " + age);
         int salary = hourlyWage * workedHours;
-        System.out.println("Wynagrodzenie " + salary / 100 + "zl");
+        System.out.printf("Wynagrodzenie %d,%02d zł%n", salary / 100, salary % 100);
 
         // 4
 
@@ -52,5 +52,7 @@ public class Main {
         System.out.println(email.contains("@"));
         System.out.println(lastName == lastName.toUpperCase());
         System.out.println(lastName.equalsIgnoreCase(lastName.toUpperCase()));
+
+        scanner.close();
     }
 }
