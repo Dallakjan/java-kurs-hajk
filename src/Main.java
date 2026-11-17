@@ -36,7 +36,7 @@ public class Main {
 
         // 4
 
-        int PLN = salary / 100;
+        int pln = salary / 100;
         int cent = salary % 100;
 
         String identifier = """
@@ -46,7 +46,7 @@ public class Main {
                 +--------------------------------+
                 """;
 
-        System.out.printf(identifier, login, PLN, cent);
+        System.out.printf(identifier, login, pln, cent);
 
         // 5
         System.out.println(email.contains("@"));
