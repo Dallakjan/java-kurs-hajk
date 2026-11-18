@@ -53,7 +53,7 @@ public class Parking {
         int hours = exitTime - enterTime;
         int parkingFee = hours * hourlyRate;
 
-        parkingFee = ifSubscription.equals("YES") ? parkingFee / 2 : parkingFee;
+        parkingFee = ifSubscription.equalsIgnoreCase("TAK") ? parkingFee / 2 : parkingFee;
         parkingFee = hours > 5 ? parkingFee * 90 / 100 : parkingFee;
 
         int pln = parkingFee / 100;
@@ -66,7 +66,7 @@ public class Parking {
                 Typ pojazdu: %s
                 Liczba godzin: %d
                 Taryfa: %s
-                Stawka godzinowa: %d gr
+                Stawka godzinowa: %d zł
                 
                 KWOTA DO ZAPŁATY: %d,%02d zł
                 -------------------------
@@ -77,7 +77,7 @@ public class Parking {
                 vehicleType,
                 hours,
                 tariff,
-                hourlyRate,
+                hourlyRate / 100,
                 pln,
                 cent
         );
