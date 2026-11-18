@@ -1,15 +1,58 @@
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
+import java.time.Year;
+import java.util.Scanner;
+
 public class Main {
     public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+        Scanner scanner = new Scanner(System.in);
 
-        for (int i = 1; i <= 5; i++) { // 123 111
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
-        }
+        // 1
+        System.out.println("Podaj imię");
+        String firstName = scanner.nextLine().strip();
+        System.out.println("Podaj nazwisko");
+        String lastName = scanner.nextLine().strip();
+        System.out.println("Podaj email");
+        String email = scanner.nextLine().strip();
+        System.out.println("Podaj rok urodzenia");
+        String birthYear = scanner.nextLine().strip();
+        System.out.println("Podaj stawkę godzinową w groszach");
+        int hourlyWage = Integer.parseInt(scanner.nextLine().strip());
+        System.out.println("Liczba przepracowanych godzin");
+        int workedHours = Integer.parseInt(scanner.nextLine().strip());
+
+        // 2
+        String initial = firstName.charAt(0) + "." + lastName.charAt(0) + ".";
+        System.out.println("Inicjaly " + initial);
+        String login = (firstName.charAt(0) + lastName).toLowerCase();
+        System.out.println("Login " + login);
+        int atIndex = email.indexOf("@");
+        String maskedEmail = email.substring(0, 2) + "***" + email.substring(atIndex);
+        System.out.println("MaskedEmail " + maskedEmail);
+
+        // 3
+        int age = Year.now().getValue() - Integer.parseInt(birthYear);
+        System.out.println("Wiek " + age);
+        int salary = hourlyWage * workedHours;
+        System.out.printf("Wynagrodzenie %d,%02d zł%n", salary / 100, salary % 100);
+
+        // 4
+
+        int pln = salary / 100;
+        int cent = salary % 100;
+
+        String identifier = """
+                +--------------------------------+
+                ID pracownika - %s
+                Kwota - %d,%02d zł
+                +--------------------------------+
+                """;
+
+        System.out.printf(identifier, login, pln, cent);
+
+        // 5
+        System.out.println(email.contains("@"));
+        System.out.println(lastName == lastName.toUpperCase());
+        System.out.println(lastName.equalsIgnoreCase(lastName.toUpperCase()));
+
+        scanner.close();
     }
 }
