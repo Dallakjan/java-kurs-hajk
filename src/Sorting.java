@@ -63,17 +63,26 @@ public class Sorting {
                 System.out.println("Podaj wagę paczki w gramach");
                 packWeight = sc.nextLine();
 
-                if (Integer.parseInt(packWeight) < 1 || Integer.parseInt(packWeight) > 30000) {
-                    System.out.println("Błędna waga, spróbuj ponownie");
-                } else {
-                    packsWeight += Integer.parseInt(packWeight);
-                    packWeightKg = (int) Math.ceil(Double.parseDouble(packWeight) / 1000.0);
+                try {
+                    packWeightKg = Integer.parseInt(packWeight);
 
-                    if (Integer.parseInt(packWeight) > heaviestPackWeight) {
-                        heaviestPackWeight = Integer.parseInt(packWeight);
-                        heaviestPackCode = packCode;
+                    if (packWeightKg < 1 || packWeightKg > 30000) {
+                        System.out.println("Błędna waga, spróbuj ponownie");
+                    } else {
+                        packsWeight += packWeightKg;
+
+                        packWeightKg = (int) Math.ceil(packWeightKg / 1000.0);
+
+                        if (Integer.parseInt(packWeight) > heaviestPackWeight) {
+                            heaviestPackWeight = Integer.parseInt(packWeight);
+                            heaviestPackCode = packCode;
+                        }
+
+                        break;
                     }
-                    break;
+
+                } catch (NumberFormatException e) {
+                    System.out.println("Waga musi być liczbą całkowitą");
                 }
             }
 
@@ -124,10 +133,10 @@ public class Sorting {
         String report = """
                 Przyjęte paczki: %d
                 Odrzucone paczki: %d
-                Łączna waga paczek: %.2f kg
-                Średnia waga paczki: %.2f kg
+                Łączna waga paczek: %d g
+                Średnia waga paczki: %.2f g
                 Łączna opłata: %.2f zł
-                Kod i waga najcięższej paczki: %s %.2f kg
+                Kod i waga najcięższej paczki: %s %d g
                 Najdłuższa seria paczek: %d x %s
                 """;
 
@@ -135,11 +144,11 @@ public class Sorting {
                 report,
                 packsAccpted,
                 packsRejected,
-                packsWeight / 1000.0,
-                packsWeightAvg / 1000.0,
+                packsWeight,
+                packsWeightAvg,
                 feeSum / 100.0,
                 heaviestPackCode,
-                heaviestPackWeight / 1000.0,
+                heaviestPackWeight,
                 longestStreak,
                 longestStreakArea
         );
