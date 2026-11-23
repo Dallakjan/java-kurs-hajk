@@ -16,6 +16,12 @@ public class Sensor {
         System.out.println("Podaj liczbę odczytów");
         int readingCount = scanner.nextInt();
 
+        if (readingCount <= 0) {
+            System.out.println("Liczba odczytów musi być większa od zera.");
+            scanner.close();
+            return;
+        }
+
         int[] readings = new int[readingCount];
 
         for (int i = 0; i < readingCount; i++) {
@@ -35,7 +41,7 @@ public class Sensor {
             }
         }
 
-        average = Math.round(((double) sum / readingCount) * 100.0) / 100.0;
+        average = (double) sum / readingCount;
 
         for (int reading : readings) {
             if (reading > average) {
@@ -43,10 +49,12 @@ public class Sensor {
             }
         }
 
+        double roundedAverage = Math.round(average * 100.0) / 100.0;
+
         System.out.println("Suma: " + sum);
         System.out.println("Minimum: " + min);
         System.out.println("Maksimum: " + max);
-        System.out.println("Średnia: " + average);
+        System.out.println("Średnia: " + roundedAverage);
         System.out.println("Odczyty powyżej średniej: " + readingsAboveAverage);
 
         int[] readingsCopy = Arrays.copyOf(readings, readingCount);
@@ -93,7 +101,7 @@ public class Sensor {
 
         System.out.println("Średnie hal: " + Arrays.toString(warehouseAverages));
 
-        double highestWarehouseAverage = Double.MIN_VALUE;
+        double highestWarehouseAverage = Double.NEGATIVE_INFINITY;
         int highestAverageWarehouse = 0;
 
         for (int i = 0; i < warehouseAverages.length; i++) {
