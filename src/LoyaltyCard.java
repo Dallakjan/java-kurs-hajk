@@ -1,4 +1,5 @@
 import java.util.Arrays;
+import java.util.regex.Pattern;
 
 public class LoyaltyCard {
     public static void main(String[] args) {
@@ -11,7 +12,7 @@ public class LoyaltyCard {
                 Pasek %s
                 """;
 
-        String[] cardNumbers = {"LC-123456", "LC-234567", "LCC"};
+        String[] cardNumbers = {"LC-123456", "LC-234567", "LC-ABCDEF"};
         int[] moneySpent = {1000, 12345, 10};
 
         for (int i = 0; i < cardNumbers.length; i++) {
@@ -36,7 +37,7 @@ public class LoyaltyCard {
     }
 
     public static boolean hasValidFormat(String card) {
-        return card.length() == 9 && card.startsWith("LC-");
+        return card.length() == 9 && card.startsWith("LC-") && Pattern.matches("LC-[0-9]+", card);
     }
 
     public static int digitSum(String card) {
@@ -58,7 +59,7 @@ public class LoyaltyCard {
     }
 
     public static int pointsFor(int cents) {
-        return cents / 100;
+        return cents / 10_000;
     }
 
     public static String drawBar(int points) {
