@@ -1,4 +1,5 @@
 import java.time.Year;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Scanner;
 
@@ -56,36 +57,61 @@ public class Main {
 //
 //        scanner.close();
 
-        Product product1 = new Product(
-                " ELEC-001 ",
-                " Laptop ",
-                1000
-        );
+//        Product product1 = new Product(
+//                " ELEC-001 ",
+//                " Laptop ",
+//                1000
+//        );
+//
+//        product1.addTag("elektronika");
+//        product1.addTag("promocja");
+//
+//        System.out.println(product1);
+//
+//        product1.applyDiscount(10);
+//        System.out.println(product1);
+//
+//        product1.raisePriceBy(10);
+//        System.out.println(product1);
+//
+//        // Test zabezpieczenia listy
+//        List<String> tagsTest = product1.getTags();
+//
+//        tagsTest.add("test");
+//
+//        System.out.println("Original tags: " + product1.getTags());
+//        System.out.println("Modified copy: " + tagsTest);
+//
+//        // Test walidacji konstruktora
+//        try {
+//            Product product2 = new Product("", " ", -1000);
+//        } catch (IllegalArgumentException e) {
+//            System.out.println("Invalid product: " + e.getMessage());
+//        }
 
-        product1.addTag("elektronika");
-        product1.addTag("promocja");
+        HashSet<Product> products = new HashSet<>();
+
+        Product product1 = Product.of(" ELEC-001 ", " TEST ", 1000).addTags("test");
+        Product product2 = Product.fromCsvLine("ELEC-002;Laptop;3999.00");
+        Product product3 = new Product(product1);
 
         System.out.println(product1);
+        System.out.println(product2);
+        System.out.println(product3);
+        System.out.println("Liczba utworzonych produktów " + Product.getCreatedCount());
+        products.add(product1);
+        products.add(product2);
+        System.out.println("Rozmiar hashSet " + products.size());
+        products.add(product3);
+        System.out.println("Rozmiar hashSet po dodaniu kopii " + products.size());
+        System.out.println(product3.equals(product1));
+        System.out.println(product3 == product1);
 
-        product1.applyDiscount(10);
-        System.out.println(product1);
-
-        product1.raisePriceBy(10);
-        System.out.println(product1);
-
-        // Test zabezpieczenia listy
-        List<String> tagsTest = product1.getTags();
-
-        tagsTest.add("test");
-
-        System.out.println("Original tags: " + product1.getTags());
-        System.out.println("Modified copy: " + tagsTest);
-
-        // Test walidacji konstruktora
         try {
-            Product product2 = new Product("", " ", -1000);
+            Product productX = Product.fromCsvLine("ELEC-001;Laptop");
+            System.out.println(productX);
         } catch (IllegalArgumentException e) {
-            System.out.println("Invalid product: " + e.getMessage());
+            System.out.println(e.getMessage());
         }
     }
 }
