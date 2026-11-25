@@ -1,4 +1,5 @@
 import java.time.Year;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Scanner;
@@ -93,19 +94,24 @@ public class Main {
 
         Product product1 = Product.of(" ELEC-001 ", " TEST ", 1000).addTags("test");
         Product product2 = Product.fromCsvLine("ELEC-002;Laptop;3999.00");
-        Product product3 = new Product(product1);
+//        Product product3 = new Product(product1);
+        Product product3 = Product.fromCsvLine("ELEC-003;Laptop;3999.00");
+        Product product4 = Product.fromCsvLine("ELEC-004;Laptop;3999.00");
+        Product product5 = Product.fromCsvLine("ELEC-005;Laptop;3999.00");
 
-        System.out.println(product1);
-        System.out.println(product2);
-        System.out.println(product3);
-        System.out.println("Liczba utworzonych produktów " + Product.getCreatedCount());
-        products.add(product1);
-        products.add(product2);
-        System.out.println("Rozmiar hashSet " + products.size());
-        products.add(product3);
-        System.out.println("Rozmiar hashSet po dodaniu kopii " + products.size());
-        System.out.println(product3.equals(product1));
-        System.out.println(product3 == product1);
+//        System.out.println(product1);
+//        System.out.println(product2);
+//        System.out.println(product3);
+//        System.out.println("Liczba utworzonych produktów " + Product.getCreatedCount());
+//        products.add(product1);
+//        products.add(product2);
+//        System.out.println("Rozmiar hashSet " + products.size());
+//        products.add(product3);
+//        System.out.println("Rozmiar hashSet po dodaniu kopii " + products.size());
+//        System.out.println(product3.equals(product1));
+//        System.out.println(product3 == product1);
+
+        System.out.println(product1.getDescription());
 
         try {
             Product productX = Product.fromCsvLine("ELEC-001;Laptop");
@@ -113,5 +119,23 @@ public class Main {
         } catch (IllegalArgumentException e) {
             System.out.println(e.getMessage());
         }
+
+        List<Product> cart = List.of(
+                Product.of("GEN-001", "Książka", 49.90),
+                new Electronics(Product.of("ELEC-001", "Laptop", 3999.00), 24),
+                new Electronics(Product.of("ELEC-002", "Myszka", 99.00), 12),
+                new FoodProduct(Product.of("FOOD-001", "Ser", 25.00), "2026-08-20"),
+                new DigitalProduct(Product.of("DIG-001", "E-book", 29.00), "https://example.com/ebook")
+        );
+
+        double sum = 0;
+
+        for (Product p : cart) {
+            System.out.printf("%s | razem: %.2f zł%n", p.getDescription(), p.getTotalPrice());
+            sum += p.getTotalPrice();
+        }
+
+        System.out.printf("Suma koszyka: %.2f zł%n", sum);
+
     }
 }

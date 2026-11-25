@@ -96,6 +96,10 @@ public class Product {
         return createdCount;
     }
 
+    public String getDescription() {
+        return String.format("%s — %.2f zł", getName(), getNetPrice());
+    }
+
     public void raisePriceBy(double percent) {
 
         if (percent <= 0) {
@@ -147,6 +151,14 @@ public class Product {
 
     public double getGrossPrice() {
         return netPrice * (1 + DEFAULT_VAT_RATE);
+    }
+
+    public double getShippingCost() {
+        return 19.99;
+    }
+
+    final double getTotalPrice() {
+        return getGrossPrice() + getShippingCost();
     }
 
     @Override
