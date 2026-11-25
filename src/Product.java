@@ -2,15 +2,38 @@
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 public class Product {
+
+    static final double DEFAULT_VAT_RATE = 0.23;
+    private static int createdCount = 0;
 
     private final String sku;
     private final String name;
     private double netPrice;
     private final List<String> tags = new ArrayList<>();
 
-    public Product(String sku, String name, double netPrice) {
+//    public Product(String sku, String name, double netPrice) {
+//
+//        if (sku == null || sku.isBlank()) {
+//            throw new IllegalArgumentException("SKU cannot be blank");
+//        }
+//
+//        if (name == null || name.isBlank()) {
+//            throw new IllegalArgumentException("Name cannot be blank");
+//        }
+//
+//        if (netPrice <= 0) {
+//            throw new IllegalArgumentException("Price must be positive");
+//        }
+//
+//        this.sku = sku.trim().toUpperCase();
+//        this.name = name.trim();
+//        this.netPrice = netPrice;
+//    }
+
+    private Product(String sku, String name, double netPrice) {
 
         if (sku == null || sku.isBlank()) {
             throw new IllegalArgumentException("SKU cannot be blank");
@@ -27,6 +50,34 @@ public class Product {
         this.sku = sku.trim().toUpperCase();
         this.name = name.trim();
         this.netPrice = netPrice;
+        createdCount++;
+    }
+
+    public static Product of(String sku, String name, double netPrice) {
+        return new Product(sku, name, netPrice);
+    }
+
+    public static Product fromCsvLine(String line) {
+        if (line == null) {
+            throw new IllegalArgumentException("Cannot parse line " + line);
+        }
+
+        String[] parts = line.split(";");
+
+        if (parts.length != 3) {
+            throw new IllegalArgumentException("Cannot parse line " + line);
+        }
+
+        try {
+            return of(parts[0].trim(), parts[1].trim(), Double.parseDouble(parts[2].trim()));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Cannot parse line " + line);
+        }
+    }
+
+    public Product(Product other) {
+        this(other.sku, other.name, other.netPrice);
+        this.tags.addAll(other.tags);
     }
 
     public String getSku() {
@@ -39,6 +90,10 @@ public class Product {
 
     public double getNetPrice() {
         return netPrice;
+    }
+
+    public static int getCreatedCount() {
+        return createdCount;
     }
 
     public void raisePriceBy(double percent) {
@@ -78,23 +133,44 @@ public class Product {
         tags.add(tag.trim().toLowerCase());
     }
 
+    public Product addTags(String... tags) {
+        for (String tag : tags) {
+            addTag(tag);
+        }
+
+        return this;
+    }
+
     public List<String> getTags() {
         return new ArrayList<>(tags);
     }
 
     public double getGrossPrice() {
-        return netPrice * 1.23;
+        return netPrice * (1 + DEFAULT_VAT_RATE);
     }
 
     @Override
     public String toString() {
 
         return String.format(
-                "%s %s — %.2f zł %s",
+                "%s %s — netto %.2f / brutto %.2f zł %s",
                 sku,
                 name,
+                netPrice,
                 getGrossPrice(),
                 tags
         );
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Product product = (Product) o;
+        return sku.equals(product.sku);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(sku);
     }
 }
