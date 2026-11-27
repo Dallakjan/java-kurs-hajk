@@ -14,25 +14,6 @@ public class Product {
     private double netPrice;
     private final List<String> tags = new ArrayList<>();
 
-//    public Product(String sku, String name, double netPrice) {
-//
-//        if (sku == null || sku.isBlank()) {
-//            throw new IllegalArgumentException("SKU cannot be blank");
-//        }
-//
-//        if (name == null || name.isBlank()) {
-//            throw new IllegalArgumentException("Name cannot be blank");
-//        }
-//
-//        if (netPrice <= 0) {
-//            throw new IllegalArgumentException("Price must be positive");
-//        }
-//
-//        this.sku = sku.trim().toUpperCase();
-//        this.name = name.trim();
-//        this.netPrice = netPrice;
-//    }
-
     private Product(String sku, String name, double netPrice) {
 
         if (sku == null || sku.isBlank()) {

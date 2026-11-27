@@ -1,141 +1,28 @@
-import java.time.Year;
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-//        Scanner scanner = new Scanner(System.in);
-//
-//        // 1
-//        System.out.println("Podaj imię");
-//        String firstName = scanner.nextLine().strip();
-//        System.out.println("Podaj nazwisko");
-//        String lastName = scanner.nextLine().strip();
-//        System.out.println("Podaj email");
-//        String email = scanner.nextLine().strip();
-//        System.out.println("Podaj rok urodzenia");
-//        String birthYear = scanner.nextLine().strip();
-//        System.out.println("Podaj stawkę godzinową w groszach");
-//        int hourlyWage = Integer.parseInt(scanner.nextLine().strip());
-//        System.out.println("Liczba przepracowanych godzin");
-//        int workedHours = Integer.parseInt(scanner.nextLine().strip());
-//
-//        // 2
-//        String initial = firstName.charAt(0) + "." + lastName.charAt(0) + ".";
-//        System.out.println("Inicjaly " + initial);
-//        String login = (firstName.charAt(0) + lastName).toLowerCase();
-//        System.out.println("Login " + login);
-//        int atIndex = email.indexOf("@");
-//        String maskedEmail = email.substring(0, 2) + "***" + email.substring(atIndex);
-//        System.out.println("MaskedEmail " + maskedEmail);
-//
-//        // 3
-//        int age = Year.now().getValue() - Integer.parseInt(birthYear);
-//        System.out.println("Wiek " + age);
-//        int salary = hourlyWage * workedHours;
-//        System.out.printf("Wynagrodzenie %d,%02d zł%n", salary / 100, salary % 100);
-//
-//        // 4
-//
-//        int pln = salary / 100;
-//        int cent = salary % 100;
-//
-//        String identifier = """
-//                +--------------------------------+
-//                ID pracownika - %s
-//                Kwota - %d,%02d zł
-//                +--------------------------------+
-//                """;
-//
-//        System.out.printf(identifier, login, pln, cent);
-//
-//        // 5
-//        System.out.println(email.contains("@"));
-//        System.out.println(lastName == lastName.toUpperCase());
-//        System.out.println(lastName.equalsIgnoreCase(lastName.toUpperCase()));
-//
-//        scanner.close();
-
-//        Product product1 = new Product(
-//                " ELEC-001 ",
-//                " Laptop ",
-//                1000
-//        );
-//
-//        product1.addTag("elektronika");
-//        product1.addTag("promocja");
-//
-//        System.out.println(product1);
-//
-//        product1.applyDiscount(10);
-//        System.out.println(product1);
-//
-//        product1.raisePriceBy(10);
-//        System.out.println(product1);
-//
-//        // Test zabezpieczenia listy
-//        List<String> tagsTest = product1.getTags();
-//
-//        tagsTest.add("test");
-//
-//        System.out.println("Original tags: " + product1.getTags());
-//        System.out.println("Modified copy: " + tagsTest);
-//
-//        // Test walidacji konstruktora
-//        try {
-//            Product product2 = new Product("", " ", -1000);
-//        } catch (IllegalArgumentException e) {
-//            System.out.println("Invalid product: " + e.getMessage());
-//        }
-
-        HashSet<Product> products = new HashSet<>();
-
-        Product product1 = Product.of(" ELEC-001 ", " TEST ", 1000).addTags("test");
-        Product product2 = Product.fromCsvLine("ELEC-002;Laptop;3999.00");
-//        Product product3 = new Product(product1);
-        Product product3 = Product.fromCsvLine("ELEC-003;Laptop;3999.00");
-        Product product4 = Product.fromCsvLine("ELEC-004;Laptop;3999.00");
-        Product product5 = Product.fromCsvLine("ELEC-005;Laptop;3999.00");
-
-//        System.out.println(product1);
-//        System.out.println(product2);
-//        System.out.println(product3);
-//        System.out.println("Liczba utworzonych produktów " + Product.getCreatedCount());
-//        products.add(product1);
-//        products.add(product2);
-//        System.out.println("Rozmiar hashSet " + products.size());
-//        products.add(product3);
-//        System.out.println("Rozmiar hashSet po dodaniu kopii " + products.size());
-//        System.out.println(product3.equals(product1));
-//        System.out.println(product3 == product1);
-
-        System.out.println(product1.getDescription());
-
-        try {
-            Product productX = Product.fromCsvLine("ELEC-001;Laptop");
-            System.out.println(productX);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
-
-        List<Product> cart = List.of(
-                Product.of("GEN-001", "Książka", 49.90),
+        List<Product> products = List.of(
                 new Electronics(Product.of("ELEC-001", "Laptop", 3999.00), 24),
                 new Electronics(Product.of("ELEC-002", "Myszka", 99.00), 12),
-                new FoodProduct(Product.of("FOOD-001", "Ser", 25.00), "2026-08-20"),
-                new DigitalProduct(Product.of("DIG-001", "E-book", 29.00), "https://example.com/ebook")
+                new FoodProduct(Product.of("FOOD-001", "Ser", 25.00), "2027-12-31"),
+                new DigitalProduct(Product.of("DIG-001", "E-book", 29.00), "https://example.com/ebook"),
+                Product.of("HOME-001", "Kubek", 19.99)
         );
 
-        double sum = 0;
+        List<DiscountPolicy> policies = List.of(
+                new NoDiscount(),
+                new PercentageDiscount(15),
+                new ElectronicsOnlyDiscount()
+        );
 
-        for (Product p : cart) {
-            System.out.printf("%s | razem: %.2f zł%n", p.getDescription(), p.getTotalPrice());
-            sum += p.getTotalPrice();
+        for (DiscountPolicy policy : policies) {
+            ShoppingCart cart = new ShoppingCart(policy);
+            for (Product product : products) {
+                cart.add(product);
+            }
+            System.out.println(cart.getReceipt());
+            System.out.println();
         }
-
-        System.out.printf("Suma koszyka: %.2f zł%n", sum);
-
     }
 }

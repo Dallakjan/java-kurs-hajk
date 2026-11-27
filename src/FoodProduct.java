@@ -1,4 +1,6 @@
-public class FoodProduct extends Product {
+import java.time.LocalDate;
+
+public class FoodProduct extends Product implements Perishable {
 
     private String expiryDate;
 
@@ -13,6 +15,11 @@ public class FoodProduct extends Product {
 
     public void setExpiryDate(String expiryDate) {
         this.expiryDate = expiryDate;
+    }
+
+    @Override
+    public boolean isExpired() {
+        return LocalDate.parse(expiryDate).isBefore(LocalDate.now());
     }
 
     @Override
