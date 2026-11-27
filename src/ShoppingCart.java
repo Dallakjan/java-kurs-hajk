@@ -6,9 +6,11 @@ public class ShoppingCart {
     private final List<Product> products = new ArrayList<>();
 
     public ShoppingCart(DiscountPolicy discountPolicy) {
+
         if (discountPolicy == null) {
             throw new IllegalArgumentException("Polityka rabatowa nie może być null");
         }
+
         this.discountPolicy = discountPolicy;
     }
 
@@ -22,9 +24,11 @@ public class ShoppingCart {
 
     public double getTotal() {
         double total = 0;
+
         for (Product product : products) {
             total += discountedPrice(product);
         }
+
         return total;
     }
 
