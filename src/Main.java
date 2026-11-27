@@ -135,26 +135,60 @@ public class Main {
 //            sum += p.getTotalPrice();
 //        }
 
-        System.out.printf("Suma koszyka: %.2f zł%n", sum);
+//        System.out.printf("Suma koszyka: %.2f zł%n", sum);
+//
+//        Product laptop = new Electronics("lap-1", "Laptop", 1200, 24);
+//        Product laptop2 = new Electronics("lap-2", "Laptop", 1300, 24);
+//        Product laptop3 = new Electronics("lap-3", "Laptop", 2300, 24);
+//        Product laptop4 = new Electronics("lap-4", "Laptop", 2400, 24);
+//        Product laptop5 = new Electronics("lap-5", "Laptop", 5200, 24);
+//        System.out.println(laptop.getLabel());
+//
+//        Warehouse warehouse = new Warehouse();
+//
+//        warehouse.add(laptop);
+//        warehouse.add(laptop2);
+//        warehouse.add(laptop3);
+//        warehouse.add(laptop4);
+//        warehouse.add(laptop5);
+//
+//        System.out.println(warehouse.count());
+//        System.out.println(warehouse.findBySku("lap-1"));
+//        System.out.println(warehouse.getAll());
+//        System.out.println(warehouse.getTotalValue());
 
-        Product laptop = new Electronics("lap-1", "Laptop", 1200, 24);
-        Product laptop2 = new Electronics("lap-2", "Laptop", 1300, 24);
-        Product laptop3 = new Electronics("lap-3", "Laptop", 2300, 24);
-        Product laptop4 = new Electronics("lap-4", "Laptop", 2400, 24);
-        Product laptop5 = new Electronics("lap-5", "Laptop", 5200, 24);
-        System.out.println(laptop.getLabel());
+        Product product1 = new Electronics("ELEC-001", "laptop", 1999, 24);
+        Product product2 = new FoodProduct("FD-001", "ser", 3.99, "2027-02-20");
+        Product product3 = new DigitalProduct("DG-001", "GTA VI", 249.99, "torrenty.pl");
+        Product product4 = new Electronics("ELEC-002", "laptop", 3999, 24);
+        Product product5 = new FoodProduct("FD-002", "chleb", 4.99, "2026-11-29");
 
-        Warehouse warehouse = new Warehouse();
+        DiscountPolicy noDiscount = new NoDiscount();
+        DiscountPolicy fixedAmountDiscount = new FixedAmountDiscount(10.00);
+        DiscountPolicy electronicDiscount = new ElectronicsOnlyDiscount();
 
-        warehouse.add(laptop);
-        warehouse.add(laptop2);
-        warehouse.add(laptop3);
-        warehouse.add(laptop4);
-        warehouse.add(laptop5);
+        ShoppingCart shoppingCart = new ShoppingCart(noDiscount);
+        shoppingCart.addProduct(product1);
+        shoppingCart.addProduct(product2);
+        shoppingCart.addProduct(product3);
+        shoppingCart.addProduct(product4);
+        shoppingCart.addProduct(product5);
+        System.out.println(shoppingCart.getReceipt());
 
-        System.out.println(warehouse.count());
-        System.out.println(warehouse.findBySku("lap-1"));
-        System.out.println(warehouse.getAll());
-        System.out.println(warehouse.getTotalValue());
+        ShoppingCart shoppingCart2 = new ShoppingCart(fixedAmountDiscount);
+        shoppingCart2.addProduct(product1);
+        shoppingCart2.addProduct(product2);
+        shoppingCart2.addProduct(product3);
+        shoppingCart2.addProduct(product4);
+        shoppingCart2.addProduct(product5);
+        System.out.println(shoppingCart2.getReceipt());
+
+        ShoppingCart shoppingCart3 = new ShoppingCart(electronicDiscount);
+        shoppingCart3.addProduct(product1);
+        shoppingCart3.addProduct(product2);
+        shoppingCart3.addProduct(product3);
+        shoppingCart3.addProduct(product4);
+        shoppingCart3.addProduct(product5);
+        System.out.println(shoppingCart3.getReceipt());
     }
 }

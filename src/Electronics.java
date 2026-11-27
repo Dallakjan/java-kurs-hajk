@@ -36,10 +36,4 @@ public class Electronics extends Product {
     public String getDescription() {
         return super.getDescription() + " (gwarancja " + warrantyMonths + " mies.)";
     }
-
-
-//    @Override
-//    double getTotalPrice() {
-//
-//    }
 }
