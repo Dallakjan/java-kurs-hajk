@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-public class Product {
+abstract public class Product {
 
     static final double DEFAULT_VAT_RATE = 0.23;
     private static int createdCount = 0;
@@ -33,7 +33,7 @@ public class Product {
 //        this.netPrice = netPrice;
 //    }
 
-    private Product(String sku, String name, double netPrice) {
+    public Product(String sku, String name, double netPrice) {
 
         if (sku == null || sku.isBlank()) {
             throw new IllegalArgumentException("SKU cannot be blank");
@@ -53,32 +53,32 @@ public class Product {
         createdCount++;
     }
 
-    public static Product of(String sku, String name, double netPrice) {
-        return new Product(sku, name, netPrice);
-    }
+//    public static Product of(String sku, String name, double netPrice) {
+//        return new Product(sku, name, netPrice);
+//    }
 
-    public static Product fromCsvLine(String line) {
-        if (line == null) {
-            throw new IllegalArgumentException("Cannot parse line " + line);
-        }
+//    public static Product fromCsvLine(String line) {
+//        if (line == null) {
+//            throw new IllegalArgumentException("Cannot parse line " + line);
+//        }
+//
+//        String[] parts = line.split(";");
+//
+//        if (parts.length != 3) {
+//            throw new IllegalArgumentException("Cannot parse line " + line);
+//        }
+//
+//        try {
+//            return of(parts[0].trim(), parts[1].trim(), Double.parseDouble(parts[2].trim()));
+//        } catch (IllegalArgumentException e) {
+//            throw new IllegalArgumentException("Cannot parse line " + line);
+//        }
+//    }
 
-        String[] parts = line.split(";");
-
-        if (parts.length != 3) {
-            throw new IllegalArgumentException("Cannot parse line " + line);
-        }
-
-        try {
-            return of(parts[0].trim(), parts[1].trim(), Double.parseDouble(parts[2].trim()));
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Cannot parse line " + line);
-        }
-    }
-
-    public Product(Product other) {
-        this(other.sku, other.name, other.netPrice);
-        this.tags.addAll(other.tags);
-    }
+//    public Product(Product other) {
+//        this(other.sku, other.name, other.netPrice);
+//        this.tags.addAll(other.tags);
+//    }
 
     public String getSku() {
         return sku;
@@ -153,8 +153,18 @@ public class Product {
         return netPrice * (1 + DEFAULT_VAT_RATE);
     }
 
-    public double getShippingCost() {
-        return 19.99;
+    abstract public double getShippingCost();
+
+    abstract public String getCategory();
+
+    public final String getLabel() {
+        return String.format(
+                "%s [%s] — %.2f zł (z wysyłką %.2f zł)",
+                name,
+                getCategory(),
+                getGrossPrice(),
+                getTotalPrice()
+        );
     }
 
     final double getTotalPrice() {

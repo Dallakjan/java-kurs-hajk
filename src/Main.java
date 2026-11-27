@@ -92,12 +92,12 @@ public class Main {
 
         HashSet<Product> products = new HashSet<>();
 
-        Product product1 = Product.of(" ELEC-001 ", " TEST ", 1000).addTags("test");
-        Product product2 = Product.fromCsvLine("ELEC-002;Laptop;3999.00");
-//        Product product3 = new Product(product1);
-        Product product3 = Product.fromCsvLine("ELEC-003;Laptop;3999.00");
-        Product product4 = Product.fromCsvLine("ELEC-004;Laptop;3999.00");
-        Product product5 = Product.fromCsvLine("ELEC-005;Laptop;3999.00");
+//        Product product1 = Product.of(" ELEC-001 ", " TEST ", 1000).addTags("test");
+//        Product product2 = Product.fromCsvLine("ELEC-002;Laptop;3999.00");
+////        Product product3 = new Product(product1);
+//        Product product3 = Product.fromCsvLine("ELEC-003;Laptop;3999.00");
+//        Product product4 = Product.fromCsvLine("ELEC-004;Laptop;3999.00");
+//        Product product5 = Product.fromCsvLine("ELEC-005;Laptop;3999.00");
 
 //        System.out.println(product1);
 //        System.out.println(product2);
@@ -111,31 +111,50 @@ public class Main {
 //        System.out.println(product3.equals(product1));
 //        System.out.println(product3 == product1);
 
-        System.out.println(product1.getDescription());
+//        System.out.println(product1.getDescription());
 
-        try {
-            Product productX = Product.fromCsvLine("ELEC-001;Laptop");
-            System.out.println(productX);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
+//        try {
+//            Product productX = Product.fromCsvLine("ELEC-001;Laptop");
+//            System.out.println(productX);
+//        } catch (IllegalArgumentException e) {
+//            System.out.println(e.getMessage());
+//        }
 
-        List<Product> cart = List.of(
-                Product.of("GEN-001", "Książka", 49.90),
-                new Electronics(Product.of("ELEC-001", "Laptop", 3999.00), 24),
-                new Electronics(Product.of("ELEC-002", "Myszka", 99.00), 12),
-                new FoodProduct(Product.of("FOOD-001", "Ser", 25.00), "2026-08-20"),
-                new DigitalProduct(Product.of("DIG-001", "E-book", 29.00), "https://example.com/ebook")
-        );
+//        List<Product> cart = List.of(
+//                Product.of("GEN-001", "Książka", 49.90),
+//                new Electronics(Product.of("ELEC-001", "Laptop", 3999.00), 24),
+//                new Electronics(Product.of("ELEC-002", "Myszka", 99.00), 12),
+//                new FoodProduct(Product.of("FOOD-001", "Ser", 25.00), "2026-08-20"),
+//                new DigitalProduct(Product.of("DIG-001", "E-book", 29.00), "https://example.com/ebook")
+//        );
 
         double sum = 0;
 
-        for (Product p : cart) {
-            System.out.printf("%s | razem: %.2f zł%n", p.getDescription(), p.getTotalPrice());
-            sum += p.getTotalPrice();
-        }
+//        for (Product p : cart) {
+//            System.out.printf("%s | razem: %.2f zł%n", p.getDescription(), p.getTotalPrice());
+//            sum += p.getTotalPrice();
+//        }
 
         System.out.printf("Suma koszyka: %.2f zł%n", sum);
 
+        Product laptop = new Electronics("lap-1", "Laptop", 1200, 24);
+        Product laptop2 = new Electronics("lap-2", "Laptop", 1300, 24);
+        Product laptop3 = new Electronics("lap-3", "Laptop", 2300, 24);
+        Product laptop4 = new Electronics("lap-4", "Laptop", 2400, 24);
+        Product laptop5 = new Electronics("lap-5", "Laptop", 5200, 24);
+        System.out.println(laptop.getLabel());
+
+        Warehouse warehouse = new Warehouse();
+
+        warehouse.add(laptop);
+        warehouse.add(laptop2);
+        warehouse.add(laptop3);
+        warehouse.add(laptop4);
+        warehouse.add(laptop5);
+
+        System.out.println(warehouse.count());
+        System.out.println(warehouse.findBySku("lap-1"));
+        System.out.println(warehouse.getAll());
+        System.out.println(warehouse.getTotalValue());
     }
 }

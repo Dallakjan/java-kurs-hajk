@@ -1,9 +1,12 @@
+import java.util.ArrayList;
+import java.util.List;
+
 public class Electronics extends Product {
 
     int warrantyMonths;
 
-    public Electronics(Product product, int warrantyMonths) {
-        super(product);
+    public Electronics(String sku, String name, double netPrice, int warrantyMonths) {
+        super(sku, name, netPrice);
         this.warrantyMonths = warrantyMonths;
     }
 
@@ -16,12 +19,17 @@ public class Electronics extends Product {
     }
 
     @Override
+    public String getCategory() {
+        return "Electronics";
+    }
+
+    @Override
     public double getShippingCost() {
         if (getGrossPrice() > 2000) {
             return 0;
         }
 
-        return  super.getShippingCost();
+        return 19.99;
     }
 
     @Override
