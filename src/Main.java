@@ -190,5 +190,59 @@ public class Main {
         shoppingCart3.addProduct(product4);
         shoppingCart3.addProduct(product5);
         System.out.println(shoppingCart3.getReceipt());
+
+        Warehouse<Product>  warehouse = new Warehouse<>();
+
+        warehouse.add(product1);
+        warehouse.add(product2);
+        warehouse.add(product3);
+        warehouse.add(product4);
+        warehouse.add(product5);
+
+        System.out.println(warehouse.count());
+
+        System.out.println(warehouse.findAll());
+
+        System.out.println(warehouse.findById("ELEC-001"));
+
+        warehouse.remove("ELEC-001");
+
+        System.out.println(warehouse.count());
+
+
+
+        Warehouse<Customer> customerWarehouse = new Warehouse<>();
+
+        Customer customer1 = new Customer("C-001", "Jan");
+        Customer customer2 = new Customer("C-002", "Adam");
+
+        customerWarehouse.add(customer1);
+        customerWarehouse.add(customer2);
+
+        System.out.println(customerWarehouse.count());
+        System.out.println(customerWarehouse.findAll());
+
+        System.out.println(customerWarehouse.findById("C-001"));
+
+        customerWarehouse.remove("C-001");
+
+        System.out.println(customerWarehouse.count());
+
+
+
+        List<Integer> numbers = List.of(5, 3, 1, 4, 2);
+
+        List<Integer> sortedNumbers = Warehouse.sortedCopy(numbers);
+
+        System.out.println(numbers);
+        System.out.println(sortedNumbers);
+
+
+        List<Electronics> electronics = List.of(
+                new Electronics("E-001", "Laptop", 1000, 24),
+                new Electronics("E-002", "Monitor", 500, 24)
+        );
+
+        System.out.println(Warehouse.sumPrices(electronics));
     }
 }
