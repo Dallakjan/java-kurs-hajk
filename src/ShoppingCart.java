@@ -36,7 +36,7 @@ public class ShoppingCart {
         receipt.append("Paragon — ").append(discountPolicy.getName()).append('\n');
         receipt.append("----------------------------------------\n");
         for (Product product : products) {
-            double originalPrice = product.getGrossPrice();
+            double originalPrice = product.getTotalPrice();
             double finalPrice = getPriceAfterDiscount(product);
             receipt.append(String.format("%s (%s): %.2f zł -> %.2f zł%n",
                     product.getName(), product.getSku(), originalPrice, finalPrice));
@@ -47,7 +47,7 @@ public class ShoppingCart {
     }
 
     private double getPriceAfterDiscount(Product product) {
-        double price = product.getGrossPrice();
+        double price = product.getTotalPrice();
         if (discountPolicy.appliesTo(product)) {
             return discountPolicy.apply(price);
         }
