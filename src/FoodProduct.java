@@ -1,4 +1,6 @@
-public class FoodProduct extends Product {
+import java.time.LocalDate;
+
+public class FoodProduct extends Product implements Perishable {
 
     private String expiryDate;
 
@@ -28,5 +30,10 @@ public class FoodProduct extends Product {
     @Override
     public double getShippingCost() {
         return 29.99;
+    }
+
+    @Override
+    public boolean isExpired() {
+        return LocalDate.parse(expiryDate).isBefore(LocalDate.now());
     }
 }
