@@ -1,8 +1,5 @@
 import java.time.Year;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Scanner;
+import java.util.*;
 
 public class Main {
     public static void main(String[] args) {
@@ -90,7 +87,7 @@ public class Main {
 //            System.out.println("Invalid product: " + e.getMessage());
 //        }
 
-        HashSet<Product> products = new HashSet<>();
+//        HashSet<Product> products = new HashSet<>();
 
 //        Product product1 = Product.of(" ELEC-001 ", " TEST ", 1000).addTags("test");
 //        Product product2 = Product.fromCsvLine("ELEC-002;Laptop;3999.00");
@@ -128,7 +125,7 @@ public class Main {
 //                new DigitalProduct(Product.of("DIG-001", "E-book", 29.00), "https://example.com/ebook")
 //        );
 
-        double sum = 0;
+//        double sum = 0;
 
 //        for (Product p : cart) {
 //            System.out.printf("%s | razem: %.2f zł%n", p.getDescription(), p.getTotalPrice());
@@ -157,92 +154,128 @@ public class Main {
 //        System.out.println(warehouse.getAll());
 //        System.out.println(warehouse.getTotalValue());
 
-        Product product1 = new Electronics("ELEC-001", "laptop", 1999, 24);
-        Product product2 = new FoodProduct("FD-001", "ser", 3.99, "2027-02-20");
-        Product product3 = new DigitalProduct("DG-001", "GTA VI", 249.99, "torrenty.pl");
-        Product product4 = new Electronics("ELEC-002", "laptop", 3999, 24);
-        Product product5 = new FoodProduct("FD-002", "chleb", 4.99, "2026-11-29");
+//        Product product1 = new Electronics("ELEC-001", "laptop", 1999, 24);
+//        Product product2 = new FoodProduct("FD-001", "ser", 3.99, "2027-02-20");
+//        Product product3 = new DigitalProduct("DG-001", "GTA VI", 249.99, "torrenty.pl");
+//        Product product4 = new Electronics("ELEC-002", "laptop", 3999, 24);
+//        Product product5 = new FoodProduct("FD-002", "chleb", 4.99, "2026-11-29");
+//
+//        DiscountPolicy noDiscount = new NoDiscount();
+//        DiscountPolicy fixedAmountDiscount = new FixedAmountDiscount(10.00);
+//        DiscountPolicy electronicDiscount = new ElectronicsOnlyDiscount();
+//
+//        ShoppingCart shoppingCart = new ShoppingCart(noDiscount);
+//        shoppingCart.addProduct(product1);
+//        shoppingCart.addProduct(product2);
+//        shoppingCart.addProduct(product3);
+//        shoppingCart.addProduct(product4);
+//        shoppingCart.addProduct(product5);
+//        System.out.println(shoppingCart.getReceipt());
+//
+//        ShoppingCart shoppingCart2 = new ShoppingCart(fixedAmountDiscount);
+//        shoppingCart2.addProduct(product1);
+//        shoppingCart2.addProduct(product2);
+//        shoppingCart2.addProduct(product3);
+//        shoppingCart2.addProduct(product4);
+//        shoppingCart2.addProduct(product5);
+//        System.out.println(shoppingCart2.getReceipt());
+//
+//        ShoppingCart shoppingCart3 = new ShoppingCart(electronicDiscount);
+//        shoppingCart3.addProduct(product1);
+//        shoppingCart3.addProduct(product2);
+//        shoppingCart3.addProduct(product3);
+//        shoppingCart3.addProduct(product4);
+//        shoppingCart3.addProduct(product5);
+//        System.out.println(shoppingCart3.getReceipt());
+//
+//        Warehouse<Product>  warehouse = new Warehouse<>();
+//
+//        warehouse.add(product1);
+//        warehouse.add(product2);
+//        warehouse.add(product3);
+//        warehouse.add(product4);
+//        warehouse.add(product5);
+//
+//        System.out.println(warehouse.count());
+//
+//        System.out.println(warehouse.findAll());
+//
+//        System.out.println(warehouse.findById("ELEC-001"));
+//
+//        warehouse.remove("ELEC-001");
+//
+//        System.out.println(warehouse.count());
+//
+//
+//
+//        Warehouse<Customer> customerWarehouse = new Warehouse<>();
+//
+//        Customer customer1 = new Customer("C-001", "Jan");
+//        Customer customer2 = new Customer("C-002", "Adam");
+//
+//        customerWarehouse.add(customer1);
+//        customerWarehouse.add(customer2);
+//
+//        System.out.println(customerWarehouse.count());
+//        System.out.println(customerWarehouse.findAll());
+//
+//        System.out.println(customerWarehouse.findById("C-001"));
+//
+//        customerWarehouse.remove("C-001");
+//
+//        System.out.println(customerWarehouse.count());
+//
+//
+//
+//        List<Integer> numbers = List.of(5, 3, 1, 4, 2);
+//
+//        List<Integer> sortedNumbers = Warehouse.sortedCopy(numbers);
+//
+//        System.out.println(numbers);
+//        System.out.println(sortedNumbers);
+//
+//
+//        List<Electronics> electronics = List.of(
+//                new Electronics("E-001", "Laptop", 1000, 24),
+//                new Electronics("E-002", "Monitor", 500, 24)
+//        );
+//
+//        System.out.println(Warehouse.sumPrices(electronics));
 
-        DiscountPolicy noDiscount = new NoDiscount();
-        DiscountPolicy fixedAmountDiscount = new FixedAmountDiscount(10.00);
-        DiscountPolicy electronicDiscount = new ElectronicsOnlyDiscount();
-
-        ShoppingCart shoppingCart = new ShoppingCart(noDiscount);
-        shoppingCart.addProduct(product1);
-        shoppingCart.addProduct(product2);
-        shoppingCart.addProduct(product3);
-        shoppingCart.addProduct(product4);
-        shoppingCart.addProduct(product5);
-        System.out.println(shoppingCart.getReceipt());
-
-        ShoppingCart shoppingCart2 = new ShoppingCart(fixedAmountDiscount);
-        shoppingCart2.addProduct(product1);
-        shoppingCart2.addProduct(product2);
-        shoppingCart2.addProduct(product3);
-        shoppingCart2.addProduct(product4);
-        shoppingCart2.addProduct(product5);
-        System.out.println(shoppingCart2.getReceipt());
-
-        ShoppingCart shoppingCart3 = new ShoppingCart(electronicDiscount);
-        shoppingCart3.addProduct(product1);
-        shoppingCart3.addProduct(product2);
-        shoppingCart3.addProduct(product3);
-        shoppingCart3.addProduct(product4);
-        shoppingCart3.addProduct(product5);
-        System.out.println(shoppingCart3.getReceipt());
-
-        Warehouse<Product>  warehouse = new Warehouse<>();
-
-        warehouse.add(product1);
-        warehouse.add(product2);
-        warehouse.add(product3);
-        warehouse.add(product4);
-        warehouse.add(product5);
-
-        System.out.println(warehouse.count());
-
-        System.out.println(warehouse.findAll());
-
-        System.out.println(warehouse.findById("ELEC-001"));
-
-        warehouse.remove("ELEC-001");
-
-        System.out.println(warehouse.count());
-
-
-
-        Warehouse<Customer> customerWarehouse = new Warehouse<>();
-
-        Customer customer1 = new Customer("C-001", "Jan");
-        Customer customer2 = new Customer("C-002", "Adam");
-
-        customerWarehouse.add(customer1);
-        customerWarehouse.add(customer2);
-
-        System.out.println(customerWarehouse.count());
-        System.out.println(customerWarehouse.findAll());
-
-        System.out.println(customerWarehouse.findById("C-001"));
-
-        customerWarehouse.remove("C-001");
-
-        System.out.println(customerWarehouse.count());
-
-
-
-        List<Integer> numbers = List.of(5, 3, 1, 4, 2);
-
-        List<Integer> sortedNumbers = Warehouse.sortedCopy(numbers);
-
-        System.out.println(numbers);
-        System.out.println(sortedNumbers);
-
-
-        List<Electronics> electronics = List.of(
-                new Electronics("E-001", "Laptop", 1000, 24),
-                new Electronics("E-002", "Monitor", 500, 24)
+        List<ProductDTO> products = List.of(
+                ProductDTO.fromCsvLine("ELEC-001;Laptop;3999.00;ELEKTRONIKA"),
+                ProductDTO.fromCsvLine("ELEC-002;Myszka;99.00;ELEKTRONIKA"),
+                ProductDTO.fromCsvLine("FD-001;Ser;25.00;SPOŻYWCZE"),
+                ProductDTO.fromCsvLine("ALC-001;Wino;50.00;ALKOHOL"),
+                ProductDTO.fromCsvLine("BK-001;Książka;40.00;KSIĄŻKI")
         );
 
-        System.out.println(Warehouse.sumPrices(electronics));
+
+        Receipt receipt = new Receipt("CART-001", products);
+        System.out.println(receipt.getReceipt());
+
+
+        EnumMap<Category, Integer> categoryCounts =
+                new EnumMap<>(Category.class);
+
+        for (ProductDTO product : products) {
+            Category category = product.category();
+
+            int count = categoryCounts.getOrDefault(category, 0);
+
+            categoryCounts.put(category, count + 1);
+        }
+
+        System.out.println("Liczba produktów w kategoriach:");
+        System.out.println(categoryCounts);
+
+
+        System.out.println("Produkty wymagające weryfikacji wieku:");
+
+        for (ProductDTO product : products) {
+            if (product.category().isRequiresAgeVerification()) {
+                System.out.println(product.name());
+            }
+        }
     }
 }
