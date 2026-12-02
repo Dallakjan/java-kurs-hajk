@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-abstract public class Product {
+abstract public class Product implements Identifiable<String> {
 
     static final double DEFAULT_VAT_RATE = 0.23;
     private static int createdCount = 0;
@@ -169,6 +169,11 @@ abstract public class Product {
 
     final double getTotalPrice() {
         return getGrossPrice() + getShippingCost();
+    }
+
+    @Override
+    public String getId() {
+        return sku;
     }
 
     @Override
