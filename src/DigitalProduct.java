@@ -1,9 +1,9 @@
+
 public class DigitalProduct extends Product {
 
     private String downloadUrl;
 
-    public DigitalProduct(String sku, String name, double netPrice, String downloadUrl) {
-
+    public DigitalProduct(String sku, String name, Money netPrice, String downloadUrl) {
         super(sku, name, netPrice, Category.ELECTRONICS);
         this.downloadUrl = downloadUrl;
     }
@@ -12,17 +12,17 @@ public class DigitalProduct extends Product {
         return downloadUrl;
     }
 
-    @Override
-    public String getDescription() {
-        return super.getDescription() + " (plik do pobrania)";
-    }
-
     public void setDownloadUrl(String downloadUrl) {
         this.downloadUrl = downloadUrl;
     }
 
     @Override
-    public double getShippingCost() {
-        return 0;
+    public String getDescription() {
+        return super.getDescription() + " (plik do pobrania)";
+    }
+
+    @Override
+    public Money getShippingCost() {
+        return Money.zero(getNetPrice().currency());
     }
 }

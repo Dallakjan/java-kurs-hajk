@@ -1,8 +1,8 @@
 public class ElectronicsOnlyDiscount implements DiscountPolicy {
 
     @Override
-    public double apply(double price) {
-        return price * 0.90;
+    public Money apply(Money price) {
+        return price.subtract(price.applyPercent(10));
     }
 
     @Override

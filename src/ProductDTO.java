@@ -1,3 +1,6 @@
+
+import java.util.Locale;
+
 public record ProductDTO(
 
         @NotBlank(message = "SKU cannot be blank")
@@ -9,23 +12,28 @@ public record ProductDTO(
         String name,
 
         @Positive(message = "Price must be positive")
-        double netPrice,
+        Money netPrice,
 
         Category category
 
 ) {
     public ProductDTO {
         if (sku != null) {
-            sku = sku.trim().toUpperCase();
+            sku = sku.trim().toUpperCase(Locale.ROOT);
         }
     }
 
-    public double getGrossPrice() {
-        return category.calcaulateGross(netPrice);
+    public Money getGrossPrice() {
+        return category.calculateGross(netPrice);
     }
 
     public static ProductDTO from(Product p) {
-        return new ProductDTO(p.getSku(), p.getName(), p.getNetPrice(), p.getCategory());
+        return new ProductDTO(
+                p.getSku(),
+                p.getName(),
+                p.getNetPrice(),
+                p.getCategory()
+        );
     }
 
     public static ProductDTO fromCsvLine(String line) {
@@ -40,7 +48,7 @@ public record ProductDTO(
                 return new ProductDTO(
                         fields[0],
                         fields[1],
-                        Double.parseDouble(fields[2]),
+                        Money.of(fields[2], "PLN"),
                         category
                 );
             }

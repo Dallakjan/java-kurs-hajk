@@ -1,13 +1,17 @@
+
 import java.util.ArrayList;
 import java.util.List;
 
 public class ShoppingCart {
+
     private final DiscountPolicy discountPolicy;
     private final List<Product> products = new ArrayList<>();
 
     public ShoppingCart(DiscountPolicy discountPolicy) {
         if (discountPolicy == null) {
-            throw new NullPointerException("Polityka rabatowa nie może być null ");
+            throw new NullPointerException(
+                    "Polityka rabatowa nie może być null"
+            );
         }
 
         this.discountPolicy = discountPolicy;
@@ -18,14 +22,14 @@ public class ShoppingCart {
     }
 
     public void remove(String sku) {
-        products.removeIf(p -> p.getSku().equals(sku.toUpperCase()));
+        products.removeIf(p -> p.getSku().equalsIgnoreCase(sku));
     }
 
-    public double getTotal() {
-        double total = 0;
+    public Money getTotal() {
+        Money total = Money.zero("PLN");
 
         for (Product p : products) {
-            total += getPriceAfterDiscount(p);
+            total = total.add(getPriceAfterDiscount(p));
         }
 
         return total;
@@ -33,24 +37,40 @@ public class ShoppingCart {
 
     public String getReceipt() {
         StringBuilder receipt = new StringBuilder();
-        receipt.append("Paragon — ").append(discountPolicy.getName()).append('\n');
+
+        receipt.append("Paragon — ")
+                .append(discountPolicy.getName())
+                .append('\n');
+
         receipt.append("----------------------------------------\n");
+
         for (Product product : products) {
-            double originalPrice = product.getTotalPrice();
-            double finalPrice = getPriceAfterDiscount(product);
-            receipt.append(String.format("%s (%s): %.2f zł -> %.2f zł%n",
-                    product.getName(), product.getSku(), originalPrice, finalPrice));
+
+            Money originalPrice = product.getTotalPrice();
+            Money finalPrice = getPriceAfterDiscount(product);
+
+            receipt.append(String.format(
+                    "%s (%s): %s -> %s%n",
+                    product.getName(),
+                    product.getSku(),
+                    originalPrice,
+                    finalPrice
+            ));
         }
+
         receipt.append("----------------------------------------\n");
-        receipt.append(String.format("Razem: %.2f zł \n", getTotal()));
+        receipt.append(String.format("Razem: %s%n", getTotal()));
+
         return receipt.toString();
     }
 
-    private double getPriceAfterDiscount(Product product) {
-        double price = product.getTotalPrice();
+    private Money getPriceAfterDiscount(Product product) {
+        Money price = product.getTotalPrice();
+
         if (discountPolicy.appliesTo(product)) {
             return discountPolicy.apply(price);
         }
+
         return price;
     }
 }

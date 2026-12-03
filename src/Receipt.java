@@ -1,3 +1,4 @@
+
 import java.util.List;
 
 public record Receipt(String cartId, List<ProductDTO> items) {
@@ -5,12 +6,15 @@ public record Receipt(String cartId, List<ProductDTO> items) {
     public String getReceipt() {
         StringBuilder receipt = new StringBuilder();
 
-        receipt.append("Paragon — ").append(cartId).append('\n');
+        receipt.append("Paragon — ")
+                .append(cartId)
+                .append('\n');
+
         receipt.append("----------------------------------------\n");
 
         for (ProductDTO product : items) {
             receipt.append(String.format(
-                    "%s (%s): %.2f zł%n",
+                    "%s (%s): %s%n",
                     product.name(),
                     product.sku(),
                     product.getGrossPrice()
@@ -18,16 +22,16 @@ public record Receipt(String cartId, List<ProductDTO> items) {
         }
 
         receipt.append("----------------------------------------\n");
-        receipt.append(String.format("Razem: %.2f zł%n", getTotal()));
+        receipt.append(String.format("Razem: %s%n", getTotal()));
 
         return receipt.toString();
     }
 
-    public double getTotal() {
-        double total = 0;
+    public Money getTotal() {
+        Money total = Money.zero("PLN");
 
         for (ProductDTO product : items) {
-            total += product.getGrossPrice();
+            total = total.add(product.getGrossPrice());
         }
 
         return total;

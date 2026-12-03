@@ -1,16 +1,20 @@
 public class PercentageDiscount implements DiscountPolicy {
+
     private final int percentage;
 
     public PercentageDiscount(int percentage) {
         if (percentage < 0 || percentage > 100) {
-            throw new IllegalArgumentException("Procent rabatu musi być od 0 do 100");
+            throw new IllegalArgumentException(
+                    "Procent rabatu musi być od 0 do 100"
+            );
         }
+
         this.percentage = percentage;
     }
 
     @Override
-    public double apply(double price) {
-        return price - (price * percentage / 100);
+    public Money apply(Money price) {
+        return price.subtract(price.applyPercent(percentage));
     }
 
     @Override
