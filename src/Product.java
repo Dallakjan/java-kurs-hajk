@@ -152,7 +152,7 @@ abstract public class Product implements Identifiable<String> {
     }
 
     public double getGrossPrice() {
-        return category.calcaulateGross(netPrice);
+        return category.calculateGross(netPrice);
     }
 
     abstract public double getShippingCost();

@@ -17,7 +17,7 @@ public enum Category {
         this.requiresAgeVerification = requiresAgeVerification;
     }
 
-    public double calcaulateGross(double net) {
+    public double calculateGross(double net) {
         return net += net * vatRate;
     }
 
@@ -36,7 +36,7 @@ public enum Category {
     static List<Category> withoutAgeCheck() {
         List<Category> categories = new ArrayList<>();
         for (Category category : Category.values()) {
-            if (category.requiresAgeVerification) {
+            if (!category.requiresAgeVerification) {
                 categories.add(category);
             }
         }

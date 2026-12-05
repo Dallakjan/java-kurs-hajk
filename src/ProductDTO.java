@@ -1,4 +1,9 @@
-public record ProductDTO(String sku, String name, double netPrice, Category category) {
+public record ProductDTO(
+        String sku,
+        String name,
+        double netPrice,
+        Category category
+) {
     public ProductDTO {
         if (sku == null || sku.isBlank()) {
             throw new IllegalArgumentException("SKU cannot be blank");
@@ -12,15 +17,24 @@ public record ProductDTO(String sku, String name, double netPrice, Category cate
             throw new IllegalArgumentException("Price must be positive");
         }
 
+        if (category == null) {
+            throw new IllegalArgumentException("Category cannot be null");
+        }
+
         sku = sku.trim().toUpperCase();
     }
 
     public double getGrossPrice() {
-        return category.calcaulateGross(netPrice);
+        return category.calculateGross(netPrice);
     }
 
     public static ProductDTO from(Product p) {
-        return new ProductDTO(p.getSku(), p.getName(), p.getNetPrice(), p.getCategory());
+        return new ProductDTO(
+                p.getSku(),
+                p.getName(),
+                p.getNetPrice(),
+                p.getCategory()
+        );
     }
 
     public static ProductDTO fromCsvLine(String line) {
