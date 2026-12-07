@@ -1,7 +1,9 @@
+
 import java.util.ArrayList;
 import java.util.List;
 
 public enum Category {
+
     ELECTRONICS("Elektronika", 0.23, false),
     GROCERIES("Spożywcze", 0.05, false),
     ALCOHOL("Alkohol", 0.23, true),
@@ -17,8 +19,8 @@ public enum Category {
         this.requiresAgeVerification = requiresAgeVerification;
     }
 
-    public double calculateGross(double net) {
-        return net += net * vatRate;
+    public Money calculateGross(Money net) {
+        return net.add(net.applyPercent(vatRate * 100));
     }
 
     public String getDisplayName() {
@@ -35,6 +37,7 @@ public enum Category {
 
     static List<Category> withoutAgeCheck() {
         List<Category> categories = new ArrayList<>();
+
         for (Category category : Category.values()) {
             if (!category.requiresAgeVerification) {
                 categories.add(category);

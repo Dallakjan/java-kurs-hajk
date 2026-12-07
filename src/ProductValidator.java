@@ -1,4 +1,6 @@
+
 import java.lang.reflect.Field;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,9 +38,19 @@ public class ProductValidator {
                     Positive annotation =
                             field.getAnnotation(Positive.class);
 
-                    if (!(value instanceof Number number)
-                            || !(number.doubleValue() > 0)) {
+                    boolean isPositive = false;
 
+                    if (value instanceof Money money) {
+
+                        isPositive = money.amount()
+                                .compareTo(BigDecimal.ZERO) > 0;
+
+                    } else if (value instanceof Number number) {
+
+                        isPositive = number.doubleValue() > 0;
+                    }
+
+                    if (!isPositive) {
                         errors.add(field.getName() + ": "
                                 + annotation.message());
                     }

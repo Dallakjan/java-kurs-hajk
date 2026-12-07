@@ -1,40 +1,22 @@
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
-abstract public class Product implements Identifiable<String> {
+public abstract class Product implements Identifiable<String> {
 
     static final double DEFAULT_VAT_RATE = 0.23;
     private static int createdCount = 0;
 
     private final String sku;
     private final String name;
-    private double netPrice;
+    private Money netPrice;
     private final List<String> tags = new ArrayList<>();
     private final Category category;
 
-//    public Product(String sku, String name, double netPrice) {
-//
-//        if (sku == null || sku.isBlank()) {
-//            throw new IllegalArgumentException("SKU cannot be blank");
-//        }
-//
-//        if (name == null || name.isBlank()) {
-//            throw new IllegalArgumentException("Name cannot be blank");
-//        }
-//
-//        if (netPrice <= 0) {
-//            throw new IllegalArgumentException("Price must be positive");
-//        }
-//
-//        this.sku = sku.trim().toUpperCase();
-//        this.name = name.trim();
-//        this.netPrice = netPrice;
-//    }
-
-    public Product(String sku, String name, double netPrice, Category category) {
+    public Product(String sku, String name, Money netPrice, Category category) {
 
         if (sku == null || sku.isBlank()) {
             throw new IllegalArgumentException("SKU cannot be blank");
@@ -44,43 +26,17 @@ abstract public class Product implements Identifiable<String> {
             throw new IllegalArgumentException("Name cannot be blank");
         }
 
-        if (netPrice <= 0) {
+        if (netPrice == null || netPrice.amount().compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Price must be positive");
         }
 
-        this.sku = sku.trim().toUpperCase();
+        this.sku = sku.trim().toUpperCase(Locale.ROOT);
         this.name = name.trim();
         this.netPrice = netPrice;
         this.category = category;
+
         createdCount++;
     }
-
-//    public static Product of(String sku, String name, double netPrice) {
-//        return new Product(sku, name, netPrice);
-//    }
-
-//    public static Product fromCsvLine(String line) {
-//        if (line == null) {
-//            throw new IllegalArgumentException("Cannot parse line " + line);
-//        }
-//
-//        String[] parts = line.split(";");
-//
-//        if (parts.length != 3) {
-//            throw new IllegalArgumentException("Cannot parse line " + line);
-//        }
-//
-//        try {
-//            return of(parts[0].trim(), parts[1].trim(), Double.parseDouble(parts[2].trim()));
-//        } catch (IllegalArgumentException e) {
-//            throw new IllegalArgumentException("Cannot parse line " + line);
-//        }
-//    }
-
-//    public Product(Product other) {
-//        this(other.sku, other.name, other.netPrice);
-//        this.tags.addAll(other.tags);
-//    }
 
     public String getSku() {
         return sku;
@@ -90,7 +46,7 @@ abstract public class Product implements Identifiable<String> {
         return name;
     }
 
-    public double getNetPrice() {
+    public Money getNetPrice() {
         return netPrice;
     }
 
@@ -99,29 +55,29 @@ abstract public class Product implements Identifiable<String> {
     }
 
     public String getDescription() {
-        return String.format("%s — %.2f zł", getName(), getNetPrice());
+        return String.format("%s — %s", getName(), getNetPrice());
     }
 
     public void raisePriceBy(double percent) {
-
         if (percent <= 0) {
             throw new IllegalArgumentException("Percent must be positive");
         }
 
-        netPrice += netPrice * percent / 100;
+        netPrice = netPrice.add(netPrice.applyPercent(percent));
     }
 
     public void applyDiscount(double percent) {
-
         if (percent <= 0 || percent >= 100) {
             throw new IllegalArgumentException(
                     "Discount must be between 0 and 100"
             );
         }
 
-        double newPrice = netPrice - netPrice * percent / 100;
+        Money newPrice = netPrice.subtract(
+                netPrice.applyPercent(percent)
+        );
 
-        if (newPrice < 0.01) {
+        if (newPrice.amount().compareTo(new BigDecimal("0.01")) < 0) {
             throw new IllegalArgumentException(
                     "Price cannot be lower than 0.01"
             );
@@ -131,12 +87,11 @@ abstract public class Product implements Identifiable<String> {
     }
 
     public void addTag(String tag) {
-
         if (tag == null || tag.isBlank()) {
             throw new IllegalArgumentException("Tag cannot be blank");
         }
 
-        tags.add(tag.trim().toLowerCase());
+        tags.add(tag.trim().toLowerCase(Locale.ROOT));
     }
 
     public Product addTags(String... tags) {
@@ -151,11 +106,11 @@ abstract public class Product implements Identifiable<String> {
         return new ArrayList<>(tags);
     }
 
-    public double getGrossPrice() {
+    public Money getGrossPrice() {
         return category.calculateGross(netPrice);
     }
 
-    abstract public double getShippingCost();
+    public abstract Money getShippingCost();
 
     public Category getCategory() {
         return category;
@@ -163,7 +118,7 @@ abstract public class Product implements Identifiable<String> {
 
     public final String getLabel() {
         return String.format(
-                "%s [%s] — %.2f zł (z wysyłką %.2f zł)",
+                "%s [%s] — %s (z wysyłką %s)",
                 name,
                 getCategory(),
                 getGrossPrice(),
@@ -171,8 +126,8 @@ abstract public class Product implements Identifiable<String> {
         );
     }
 
-    final double getTotalPrice() {
-        return getGrossPrice() + getShippingCost();
+    final Money getTotalPrice() {
+        return getGrossPrice().add(getShippingCost());
     }
 
     @Override
@@ -182,9 +137,8 @@ abstract public class Product implements Identifiable<String> {
 
     @Override
     public String toString() {
-
         return String.format(
-                "%s %s — netto %.2f / brutto %.2f zł %s",
+                "%s %s — netto %s / brutto %s %s",
                 sku,
                 name,
                 netPrice,
@@ -196,7 +150,9 @@ abstract public class Product implements Identifiable<String> {
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
+
         Product product = (Product) o;
+
         return sku.equals(product.sku);
     }
 
