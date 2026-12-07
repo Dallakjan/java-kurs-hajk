@@ -45,7 +45,8 @@ public class Warehouse<T extends Identifiable<String>> {
     }
 
     static Money sumPrices(List<? extends Product> products) {
-        Money sum = Money.zero("PLN");
+        String currency = products.isEmpty() ? "PLN" : products.get(0).getPrice().currency();
+        Money sum = Money.zero(currency);
 
         for (Product product : products) {
             sum = sum.add(product.getGrossPrice());

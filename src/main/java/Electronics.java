@@ -18,7 +18,7 @@ public class Electronics extends Product {
 
     @Override
     public Money getShippingCost() {
-        String currency = getNetPrice().currency();
+        String currency = getPrice().currency();
 
         if (getGrossPrice().isGreaterThan(Money.of("2000", currency))) {
             return Money.zero(currency);
@@ -28,7 +28,7 @@ public class Electronics extends Product {
     }
 
     @Override
-    public String getDescription() {
-        return super.getDescription() + " (gwarancja " + warrantyMonths + " mies.)";
+    public String getLabel() {
+        return getName() + " — " + getTotalPrice() + " (gwarancja " + warrantyMonths + " mies.)";
     }
 }

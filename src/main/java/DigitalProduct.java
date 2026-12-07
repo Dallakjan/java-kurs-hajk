@@ -17,12 +17,12 @@ public class DigitalProduct extends Product {
     }
 
     @Override
-    public String getDescription() {
-        return super.getDescription() + " (plik do pobrania)";
+    public String getLabel() {
+        return getName() + " — " + getTotalPrice() + " (plik do pobrania)";
     }
 
     @Override
     public Money getShippingCost() {
-        return Money.zero(getNetPrice().currency());
+        return Money.zero(getPrice().currency());
     }
 }

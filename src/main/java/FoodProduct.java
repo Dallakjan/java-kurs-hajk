@@ -19,13 +19,13 @@ public class FoodProduct extends Product implements Perishable {
     }
 
     @Override
-    public String getDescription() {
-        return super.getDescription() + " (termin: " + expiryDate + ")";
+    public String getLabel() {
+        return getName() + " — " + getTotalPrice() + " (termin: " + expiryDate + ")";
     }
 
     @Override
     public Money getShippingCost() {
-        return Money.of("29.99", getNetPrice().currency());
+        return Money.of("29.99", getPrice().currency());
     }
 
     @Override
