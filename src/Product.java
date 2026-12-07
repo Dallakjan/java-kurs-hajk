@@ -13,6 +13,7 @@ abstract public class Product implements Identifiable<String> {
     private final String name;
     private double netPrice;
     private final List<String> tags = new ArrayList<>();
+    private final Category category;
 
 //    public Product(String sku, String name, double netPrice) {
 //
@@ -33,7 +34,7 @@ abstract public class Product implements Identifiable<String> {
 //        this.netPrice = netPrice;
 //    }
 
-    public Product(String sku, String name, double netPrice) {
+    public Product(String sku, String name, double netPrice, Category category) {
 
         if (sku == null || sku.isBlank()) {
             throw new IllegalArgumentException("SKU cannot be blank");
@@ -50,6 +51,7 @@ abstract public class Product implements Identifiable<String> {
         this.sku = sku.trim().toUpperCase();
         this.name = name.trim();
         this.netPrice = netPrice;
+        this.category = category;
         createdCount++;
     }
 
@@ -150,12 +152,14 @@ abstract public class Product implements Identifiable<String> {
     }
 
     public double getGrossPrice() {
-        return netPrice * (1 + DEFAULT_VAT_RATE);
+        return category.calculateGross(netPrice);
     }
 
     abstract public double getShippingCost();
 
-    abstract public String getCategory();
+    public Category getCategory() {
+        return category;
+    }
 
     public final String getLabel() {
         return String.format(

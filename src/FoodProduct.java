@@ -5,7 +5,8 @@ public class FoodProduct extends Product implements Perishable {
     private String expiryDate;
 
     public FoodProduct(String sku, String name, double netPrice, String expiryDate) {
-        super(sku, name, netPrice);
+
+        super(sku, name, netPrice, Category.GROCERIES);
         this.expiryDate = expiryDate;
     }
 
@@ -15,11 +16,6 @@ public class FoodProduct extends Product implements Perishable {
 
     public void setExpiryDate(String expiryDate) {
         this.expiryDate = expiryDate;
-    }
-
-    @Override
-    public String getCategory() {
-        return "Food Product";
     }
 
     @Override
