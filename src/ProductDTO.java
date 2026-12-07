@@ -1,40 +1,31 @@
 public record ProductDTO(
+
+        @NotBlank(message = "SKU cannot be blank")
+        @MaxLength(value = 20, message = "SKU is too long")
         String sku,
+
+        @NotBlank(message = "Name cannot be blank")
+        @MaxLength(value = 50, message = "Name is too long")
         String name,
+
+        @Positive(message = "Price must be positive")
         double netPrice,
+
         Category category
+
 ) {
     public ProductDTO {
-        if (sku == null || sku.isBlank()) {
-            throw new IllegalArgumentException("SKU cannot be blank");
+        if (sku != null) {
+            sku = sku.trim().toUpperCase();
         }
-
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Name cannot be blank");
-        }
-
-        if (netPrice <= 0) {
-            throw new IllegalArgumentException("Price must be positive");
-        }
-
-        if (category == null) {
-            throw new IllegalArgumentException("Category cannot be null");
-        }
-
-        sku = sku.trim().toUpperCase();
     }
 
     public double getGrossPrice() {
-        return category.calculateGross(netPrice);
+        return category.calcaulateGross(netPrice);
     }
 
     public static ProductDTO from(Product p) {
-        return new ProductDTO(
-                p.getSku(),
-                p.getName(),
-                p.getNetPrice(),
-                p.getCategory()
-        );
+        return new ProductDTO(p.getSku(), p.getName(), p.getNetPrice(), p.getCategory());
     }
 
     public static ProductDTO fromCsvLine(String line) {
