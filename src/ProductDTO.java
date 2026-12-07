@@ -21,7 +21,7 @@ public record ProductDTO(
     }
 
     public double getGrossPrice() {
-        return category.calcaulateGross(netPrice);
+        return category.calculateGross(netPrice);
     }
 
     public static ProductDTO from(Product p) {
