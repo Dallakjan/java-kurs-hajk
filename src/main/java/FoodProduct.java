@@ -1,4 +1,3 @@
-
 import java.time.LocalDate;
 
 public class FoodProduct extends Product implements Perishable {
@@ -6,7 +5,12 @@ public class FoodProduct extends Product implements Perishable {
     private String expiryDate;
 
     public FoodProduct(String sku, String name, Money netPrice, String expiryDate) {
-        super(sku, name, netPrice, Category.GROCERIES);
+        this(sku, name, netPrice, expiryDate, 0, null);
+    }
+
+    public FoodProduct(String sku, String name, Money netPrice,
+                       String expiryDate, int stock, Supplier supplier) {
+        super(sku, name, netPrice, Category.GROCERIES, stock, supplier);
         this.expiryDate = expiryDate;
     }
 
@@ -20,7 +24,8 @@ public class FoodProduct extends Product implements Perishable {
 
     @Override
     public String getLabel() {
-        return getName() + " — " + getTotalPrice() + " (termin: " + expiryDate + ")";
+        return getName() + " — " + getTotalPrice()
+                + " (termin: " + expiryDate + ")";
     }
 
     @Override
