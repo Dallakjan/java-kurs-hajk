@@ -31,7 +31,7 @@ public record ProductDTO(
         return new ProductDTO(
                 p.getSku(),
                 p.getName(),
-                p.getNetPrice(),
+                p.getPrice(),
                 p.getCategory()
         );
     }

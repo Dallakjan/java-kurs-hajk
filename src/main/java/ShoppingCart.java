@@ -1,3 +1,5 @@
+import java.util.Comparator;
+import java.util.Objects;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,8 +19,26 @@ public class ShoppingCart {
         this.discountPolicy = discountPolicy;
     }
 
-    public void addProduct(Product p) {
-        products.add(p);
+    public void add(Product product, int quantity) {
+        Objects.requireNonNull(product);
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Ilość musi być dodatnia");
+        }
+        if (!products.isEmpty() && !products.get(0).getPrice().currency()
+                .equals(product.getPrice().currency())) {
+            throw new IllegalArgumentException("Waluty się nie zgadzają");
+        }
+
+        // Każdy wpis na liście oznacza jedną sztukę.
+        for (int i = 0; i < quantity; i++) {
+            products.add(product);
+        }
+    }
+
+    public List<Product> getSortedBy(Comparator<Product> comparator) {
+        List<Product> sorted = new ArrayList<>(products);
+        sorted.sort(comparator);
+        return sorted;
     }
 
     public void remove(String sku) {
@@ -26,7 +46,8 @@ public class ShoppingCart {
     }
 
     public Money getTotal() {
-        Money total = Money.zero("PLN");
+        String currency = products.isEmpty() ? "PLN" : products.get(0).getPrice().currency();
+        Money total = Money.zero(currency);
 
         for (Product p : products) {
             total = total.add(getPriceAfterDiscount(p));
@@ -35,7 +56,7 @@ public class ShoppingCart {
         return total;
     }
 
-    public String getReceipt() {
+    public String generateReceipt() {
         StringBuilder receipt = new StringBuilder();
 
         receipt.append("Paragon — ")
