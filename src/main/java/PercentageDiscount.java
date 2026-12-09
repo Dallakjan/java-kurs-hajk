@@ -4,7 +4,7 @@ public class PercentageDiscount implements DiscountPolicy {
 
     public PercentageDiscount(int percentage) {
         if (percentage < 0 || percentage > 100) {
-            throw new IllegalArgumentException(
+            throw new ShopException(
                     "Procent rabatu musi być od 0 do 100"
             );
         }

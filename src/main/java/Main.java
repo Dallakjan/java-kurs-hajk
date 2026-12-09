@@ -93,5 +93,19 @@ public class Main {
 
         // 10
         System.out.println(warehouse.getOrThrow("E-1").getName());
+
+        // PD-17
+
+        OrderResult result = warehouse.processOrder(
+                List.of("E-1", "X-99", "F-1", "D-1")
+        );
+
+        for (Product product : result.accepted()) {
+            System.out.println("Przyjęto: " + product.getSku());
+        }
+
+        for (String error : result.rejected()) {
+            System.out.println("Odrzucono: " + error);
+        }
     }
 }

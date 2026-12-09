@@ -4,9 +4,7 @@ public class FixedAmountDiscount implements DiscountPolicy {
 
     public FixedAmountDiscount(Money amount) {
         if (amount == null) {
-            throw new IllegalArgumentException(
-                    "Kwota rabatu nie może być null"
-            );
+            throw new ShopException("Kwota rabatu nie może być null");
         }
 
         this.amount = amount;
@@ -17,7 +15,7 @@ public class FixedAmountDiscount implements DiscountPolicy {
         Money minPrice = Money.of("0.01", price.currency());
 
         if (!price.currency().equals(amount.currency())) {
-            throw new IllegalArgumentException("Waluty się nie zgadzają");
+            throw new ShopException("Waluty się nie zgadzają");
         }
 
         if (!price.isGreaterThan(amount)) {

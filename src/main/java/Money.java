@@ -7,11 +7,11 @@ import static java.math.BigDecimal.*;
 public record Money(BigDecimal amount, String currency) {
     public Money {
         if (amount == null || amount.compareTo(ZERO) < 0) {
-            throw new IllegalArgumentException("Invalid amount");
+            throw new InvalidPriceException(amount);
         }
 
         if (currency == null || currency.isBlank()) {
-            throw new IllegalArgumentException("Invalid currency");
+            throw new ShopException("Invalid currency");
         }
 
         currency = currency.trim().toUpperCase();
@@ -20,7 +20,7 @@ public record Money(BigDecimal amount, String currency) {
 
     public Money add(Money other) {
         if (!Objects.equals(other.currency, this.currency)) {
-            throw new IllegalArgumentException("Waluty się nie zgadzają");
+            throw new ShopException("Waluty się nie zgadzają");
         }
 
         return new Money(amount.add(other.amount), currency);
@@ -28,11 +28,11 @@ public record Money(BigDecimal amount, String currency) {
 
     public Money subtract(Money other) {
         if (!Objects.equals(other.currency, this.currency)) {
-            throw new IllegalArgumentException("Waluty się nie zgadzają");
+            throw new ShopException("Waluty się nie zgadzają");
         }
 
         if (amount.subtract(other.amount).compareTo(ZERO) < 0) {
-            throw new IllegalArgumentException("Wartość konta nie moze być mnijesza od 0");
+            throw new ShopException("Wartość konta nie może być mniejsza od 0");
         }
 
         return new Money(amount.subtract(other.amount), currency);
@@ -52,7 +52,7 @@ public record Money(BigDecimal amount, String currency) {
 
     public boolean isGreaterThan(Money other) {
         if (!currency.equals(other.currency)) {
-            throw new IllegalArgumentException("Waluty się nie zgadzają");
+            throw new ShopException("Waluty się nie zgadzają");
         }
 
         return amount.compareTo(other.amount) > 0;

@@ -1,7 +1,4 @@
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
+import java.util.*;
 
 public class ProductWarehouse extends Warehouse<Product> {
 
@@ -104,8 +101,21 @@ public class ProductWarehouse extends Warehouse<Product> {
     // Zadanie 10
     public Product getOrThrow(String sku) {
         return findById(sku)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Brak produktu o SKU: " + sku
-                ));
+                .orElseThrow(() -> new ProductNotFoundException(sku));
+    }
+
+    public OrderResult processOrder(List<String> skus) {
+        List<Product> accepted = new ArrayList<>();
+        List<String> rejected = new ArrayList<>();
+
+        for (String sku : skus) {
+            try {
+                accepted.add(getOrThrow(sku));
+            } catch (ProductNotFoundException e) {
+                rejected.add(e.getMessage());
+            }
+        }
+
+        return new OrderResult(accepted, rejected);
     }
 }

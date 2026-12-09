@@ -2,7 +2,7 @@ public record InvoiceLine(ProductDTO product, int quantity) {
 
     public InvoiceLine {
         if (product == null || quantity <= 0) {
-            throw new IllegalArgumentException("Invalid invoice line");
+            throw new ShopException("Invalid invoice line");
         }
     }
 
