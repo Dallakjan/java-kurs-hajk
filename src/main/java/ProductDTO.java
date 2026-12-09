@@ -40,7 +40,7 @@ public record ProductDTO(
         String[] fields = line.split(";", -1);
 
         if (fields.length != 4) {
-            throw new IllegalArgumentException("Invalid CSV line");
+            throw new ShopException("Invalid CSV line");
         }
 
         for (Category category : Category.values()) {
@@ -54,6 +54,6 @@ public record ProductDTO(
             }
         }
 
-        throw new IllegalArgumentException("Unknown category");
+        throw new ShopException("Unknown category");
     }
 }

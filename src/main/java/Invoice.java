@@ -14,9 +14,7 @@ public class Invoice {
 
     public void addLine(InvoiceLine line) {
         if (!currency.equals(line.netValue().currency())) {
-            throw new IllegalArgumentException(
-                    "Waluty się nie zgadzają"
-            );
+            throw new ShopException("Waluty się nie zgadzają");
         }
 
         lines.add(line);
