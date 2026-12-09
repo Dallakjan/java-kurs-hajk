@@ -1,10 +1,14 @@
-
 public class Electronics extends Product {
 
     private int warrantyMonths;
 
     public Electronics(String sku, String name, Money netPrice, int warrantyMonths) {
-        super(sku, name, netPrice, Category.ELECTRONICS);
+        this(sku, name, netPrice, warrantyMonths, 0, null);
+    }
+
+    public Electronics(String sku, String name, Money netPrice,
+                       int warrantyMonths, int stock, Supplier supplier) {
+        super(sku, name, netPrice, Category.ELECTRONICS, stock, supplier);
         this.warrantyMonths = warrantyMonths;
     }
 
@@ -29,6 +33,7 @@ public class Electronics extends Product {
 
     @Override
     public String getLabel() {
-        return getName() + " — " + getTotalPrice() + " (gwarancja " + warrantyMonths + " mies.)";
+        return getName() + " — " + getTotalPrice()
+                + " (gwarancja " + warrantyMonths + " mies.)";
     }
 }
