@@ -3,6 +3,7 @@ import lombok.Getter;
 import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 
 @Getter
 public abstract class Product implements Identifiable<String>, Comparable<Product> {
@@ -12,7 +13,15 @@ public abstract class Product implements Identifiable<String>, Comparable<Produc
     private final Money price;
     private final Category category;
 
+    private int stock;
+    private final Supplier supplier;
+
     public Product(String sku, String name, Money price, Category category) {
+        this(sku, name, price, category, 0, null);
+    }
+
+    public Product(String sku, String name, Money price, Category category,
+                   int stock, Supplier supplier) {
 
         if (sku == null || sku.isBlank()) {
             throw new IllegalArgumentException("SKU cannot be blank");
@@ -30,6 +39,12 @@ public abstract class Product implements Identifiable<String>, Comparable<Produc
         this.name = name.trim();
         this.price = price;
         this.category = Objects.requireNonNull(category);
+        this.stock = stock;
+        this.supplier = supplier;
+    }
+
+    public Optional<Supplier> findSupplier() {
+        return Optional.ofNullable(supplier);
     }
 
     public Money getGrossPrice() {
