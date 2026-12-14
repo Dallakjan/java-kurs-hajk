@@ -110,8 +110,10 @@ public class ProductWarehouse extends Warehouse<Product> {
 
         for (String sku : skus) {
             try {
-                accepted.add(getOrThrow(sku));
-            } catch (ProductNotFoundException e) {
+                Product product = getOrThrow(sku);
+                product.checkStock(1);
+                accepted.add(product);
+            } catch (ProductNotFoundException | OutOfStockException e) {
                 rejected.add(e.getMessage());
             }
         }
