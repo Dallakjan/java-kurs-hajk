@@ -44,12 +44,12 @@ public class Warehouse<T extends Identifiable<String>> {
         return sorted;
     }
 
-    static Money sumPrices(List<? extends Product> products) {
+    static Money sumPrices(List<? extends LegacyProduct> products) {
         String currency = products.isEmpty() ? "PLN" : products.get(0).getPrice().currency();
         Money sum = Money.zero(currency);
 
-        for (Product product : products) {
-            sum = sum.add(product.getGrossPrice());
+        for (LegacyProduct legacyProduct : products) {
+            sum = sum.add(legacyProduct.getGrossPrice());
         }
 
         return sum;

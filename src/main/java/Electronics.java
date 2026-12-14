@@ -1,4 +1,4 @@
-public class Electronics extends Product {
+public class Electronics extends LegacyProduct {
 
     private int warrantyMonths;
 

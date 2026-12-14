@@ -1,13 +1,13 @@
-public class DigitalProduct extends Product {
+public class DigitalLegacyProduct extends LegacyProduct {
 
     private String downloadUrl;
 
-    public DigitalProduct(String sku, String name, Money netPrice, String downloadUrl) {
+    public DigitalLegacyProduct(String sku, String name, Money netPrice, String downloadUrl) {
         this(sku, name, netPrice, downloadUrl, 0, null);
     }
 
-    public DigitalProduct(String sku, String name, Money netPrice,
-                          String downloadUrl, int stock, Supplier supplier) {
+    public DigitalLegacyProduct(String sku, String name, Money netPrice,
+                                String downloadUrl, int stock, Supplier supplier) {
         super(sku, name, netPrice, Category.ELECTRONICS, stock, supplier);
         this.downloadUrl = downloadUrl;
     }

@@ -1,13 +1,13 @@
 import java.util.*;
 
-public class ProductWarehouse extends Warehouse<Product> {
+public class ProductWarehouse extends Warehouse<LegacyProduct> {
 
-    public Optional<Product> findCheapest() {
-        Product cheapest = null;
+    public Optional<LegacyProduct> findCheapest() {
+        LegacyProduct cheapest = null;
 
-        for (Product product : findAll()) {
-            if (cheapest == null || cheapest.getPrice().isGreaterThan(product.getPrice())) {
-                cheapest = product;
+        for (LegacyProduct legacyProduct : findAll()) {
+            if (cheapest == null || cheapest.getPrice().isGreaterThan(legacyProduct.getPrice())) {
+                cheapest = legacyProduct;
             }
         }
 
@@ -80,7 +80,7 @@ public class ProductWarehouse extends Warehouse<Product> {
     }
 
     // Zadanie 8
-    public Optional<Product> findBySkuAndMinStock(String sku, int minStock) {
+    public Optional<LegacyProduct> findBySkuAndMinStock(String sku, int minStock) {
         return findById(sku)
                 .filter(product -> product.getStock() >= minStock);
     }
@@ -89,8 +89,8 @@ public class ProductWarehouse extends Warehouse<Product> {
     public List<String> collectSupplierCities() {
         LinkedHashSet<String> cities = new LinkedHashSet<>();
 
-        for (Product product : findAll()) {
-            product.findSupplier()
+        for (LegacyProduct legacyProduct : findAll()) {
+            legacyProduct.findSupplier()
                     .flatMap(supplier -> cityOf(supplier))
                     .ifPresent(cities::add);
         }
@@ -99,20 +99,20 @@ public class ProductWarehouse extends Warehouse<Product> {
     }
 
     // Zadanie 10
-    public Product getOrThrow(String sku) {
+    public LegacyProduct getOrThrow(String sku) {
         return findById(sku)
                 .orElseThrow(() -> new ProductNotFoundException(sku));
     }
 
     public OrderResult processOrder(List<String> skus) {
-        List<Product> accepted = new ArrayList<>();
+        List<LegacyProduct> accepted = new ArrayList<>();
         List<String> rejected = new ArrayList<>();
 
         for (String sku : skus) {
             try {
-                Product product = getOrThrow(sku);
-                product.checkStock(1);
-                accepted.add(product);
+                LegacyProduct legacyProduct = getOrThrow(sku);
+                legacyProduct.checkStock(1);
+                accepted.add(legacyProduct);
             } catch (ProductNotFoundException | OutOfStockException e) {
                 rejected.add(e.getMessage());
             }

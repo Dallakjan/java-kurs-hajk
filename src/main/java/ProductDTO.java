@@ -27,7 +27,7 @@ public record ProductDTO(
         return category.calculateGross(netPrice);
     }
 
-    public static ProductDTO from(Product p) {
+    public static ProductDTO from(LegacyProduct p) {
         return new ProductDTO(
                 p.getSku(),
                 p.getName(),

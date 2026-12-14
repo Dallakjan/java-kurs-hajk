@@ -11,7 +11,7 @@ public class ElectronicsOnlyDiscount implements DiscountPolicy {
     }
 
     @Override
-    public boolean appliesTo(Product p) {
+    public boolean appliesTo(LegacyProduct p) {
         return p instanceof Electronics;
     }
 }

@@ -1,0 +1,8 @@
+import java.util.List;
+
+public record Order(String id, String customer, int priority, List<String> skus) {
+
+    public Order {
+        skus = List.copyOf(skus);
+    }
+}

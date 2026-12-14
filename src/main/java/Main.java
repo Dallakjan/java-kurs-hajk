@@ -1,111 +1,112 @@
-import java.util.Comparator;
+import java.math.BigDecimal;
 import java.util.List;
 
 public class Main {
+
     public static void main(String[] args) {
 
-        Address address = new Address("Polna 2", "Łódź", "90-001");
+        Catalog catalog = new Catalog();
 
-        Supplier tech = new Supplier("TechPol", address, "biuro@tech.example");
-        Supplier dairy = new Supplier("Mleczarnia", address, null);
+        catalog.add(new Product(
+                "E1", "Mysz", new BigDecimal("80"), "Elektronika"
+        ));
 
-        Product mouse = new Electronics(
-                "E-1", "Mysz", Money.of("100", "PLN"), 24, 10, tech
+        catalog.add(new Product(
+                "E2", "Klawiatura", new BigDecimal("120"), "Elektronika"
+        ));
+
+        catalog.add(new Product(
+                "E3", "Monitor", new BigDecimal("700"), "Elektronika"
+        ));
+
+        catalog.add(new Product(
+                "F1", "Chleb", new BigDecimal("5.50"), "Żywność"
+        ));
+
+        catalog.add(new Product(
+                "F2", "Mleko", new BigDecimal("4"), "Żywność"
+        ));
+
+        catalog.add(new Product(
+                "F3", "Ser", new BigDecimal("12"), "Żywność"
+        ));
+
+        catalog.add(new Product(
+                "B1", "Zeszyt", new BigDecimal("6"), "Biuro"
+        ));
+
+        catalog.add(new Product(
+                "B2", "Długopis", new BigDecimal("3"), "Biuro"
+        ));
+
+        PriceList prices = new PriceList();
+
+        prices.addThreshold(2, new BigDecimal("5"));
+        prices.addThreshold(3, new BigDecimal("10"));
+        prices.addThreshold(5, new BigDecimal("15"));
+
+        OrderQueue queue = new OrderQueue();
+
+        OrderService service = new OrderService(catalog, prices, queue);
+
+        List<Order> orders = List.of(
+                new Order("Z1", "Anna", 2, List.of("E1", "E2")),
+                new Order("Z2", "Jan", 5, List.of("E3")),
+                new Order("Z3", "Ola", 3, List.of("F1", "F2", "F2")),
+                new Order("Z4", "Piotr", 4,
+                        List.of("B1", "B2", "F1", "F2", "F3")),
+                new Order("Z5", "Anna", 1, List.of("B2", "X1"))
         );
 
-        Product cheese = new FoodProduct(
-                "F-1", "Ser", Money.of("20", "PLN"), "2030-01-01", 5, dairy
-        );
+        System.out.println("Liczba produktów: " + catalog.size());
 
-        Product ebook = new DigitalProduct(
-                "D-1", "E-book", Money.of("10", "PLN"), "ebook.pdf"
-        );
-
-        ProductWarehouse warehouse = new ProductWarehouse();
-
-        warehouse.add(mouse);
-        warehouse.add(cheese);
-        warehouse.add(ebook);
-
-        ShoppingCart cart = new ShoppingCart(new PercentageDiscount(10));
-
-        cart.add(warehouse.findById("E-1").orElseThrow(), 2);
-        cart.add(cheese, 1);
-        cart.add(ebook, 1);
-
-        System.out.println(cart.generateReceipt());
-
-        System.out.println("Według nazwy:");
-
-        for (Product p : cart.getSortedBy(Comparator.comparing(Product::getName))) {
-            System.out.println(p.getLabel());
+        for (String cat : catalog.getCategories()) {
+            System.out.println(cat + ": " + catalog.findByCategory(cat));
         }
 
-        cart.remove("E-1");
+        System.out.println("Według nazwy: " + catalog.sortedByName());
 
-        System.out.println("Po usunięciu obu myszy: " + cart.getTotal());
+        System.out.println("Od najdroższego: "
+                + catalog.sortedByPriceDesc());
 
-        ProductDTO valid = ProductDTO.from(mouse);
+        System.out.println("Progi do 5 szt.: "
+                + prices.thresholdsUpTo(5));
 
-        ProductDTO invalid = new ProductDTO(
-                " ", "Test", Money.zero("PLN"), Category.BOOKS
-        );
+        System.out.println("Rabat dla 4 szt.: "
+                + prices.getDiscountFor(4) + "%");
 
-        for (ProductDTO dto : List.of(valid, invalid)) {
-            List<String> errors = ProductValidator.validate(dto);
-            System.out.println(dto.name() + " — błędy: " + errors);
+        System.out.println("Próg po 3 szt.: "
+                + prices.nextThresholdAfter(3).orElseThrow());
+
+        for (Order o : orders) {
+            queue.submit(o);
+
+            List<String> missing = service.findUnavailableSkus(o);
+
+            System.out.println(o.id() + " | " + (missing.isEmpty()
+                    ? service.calculateTotal(o) + " zł"
+                    : "Brakujące SKU: " + missing));
         }
 
-        // PD-16
-
-        System.out.println("PD-16 — Łańcuch dostaw");
-
-        // 1
-        System.out.println(warehouse.findSupplierName("E-1"));
-
-        // 2
-        System.out.println(warehouse.findSupplierEmail("E-1"));
-
-        // 3
-        System.out.println(warehouse.findSupplierCity("F-1"));
-
-        // 4
-        System.out.println(warehouse.getSupplierLabel("E-1"));
-        System.out.println(warehouse.getSupplierLabel("D-1"));
-
-        // 5
-        System.out.println(warehouse.findEmailForContact("E-1"));
-
-        // 6
-        System.out.println(warehouse.findAddressOfCheapest());
-
-        // 7
-        System.out.println(warehouse.getShippingCity("D-1"));
-
-        // 8
-        System.out.println(
-                warehouse.findBySkuAndMinStock("F-1", 5)
-                        .map(Product::getName)
-        );
-
-        // 9
-        System.out.println(warehouse.collectSupplierCities());
-
-        // 10
-        System.out.println(warehouse.getOrThrow("E-1").getName());
-
-        // PD-17
-
-        OrderResult result = warehouse.processOrder(
-                List.of("E-1", "X-99", "F-1", "D-1")
-        );
-
-        for (Product product : result.accepted()) {
-            System.out.println("Przyjęto: " + product.getSku());
+        for (int i = 0; i < 3; i++) {
+            System.out.println("Zrealizowano: "
+                    + queue.processNext().orElseThrow().id());
         }
 
-        for (String error : result.rejected()) {
-            System.out.println("Odrzucono: " + error);
-        }
+        System.out.println("Cofnięto: "
+                + queue.undoLast().orElseThrow().id());
+
+        System.out.println("Następne: "
+                + queue.peekNext().orElseThrow().id());
+
+        System.out.println("Historia: " + queue.getHistory());
+
+        System.out.println("Statusy: " + queue.groupByStatus());
+
+        System.out.println("Klienci: "
+                + queue.findCustomersWithPendingOrders());
+
+        System.out.println("SKU w kolejce: "
+                + service.countProductsInPendingOrders());
     }
 }
