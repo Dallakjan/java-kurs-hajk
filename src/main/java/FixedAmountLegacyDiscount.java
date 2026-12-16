@@ -1,8 +1,8 @@
-public class FixedAmountDiscount implements DiscountPolicy {
+public class FixedAmountLegacyDiscount implements LegacyDiscountPolicy {
 
     private final Money amount;
 
-    public FixedAmountDiscount(Money amount) {
+    public FixedAmountLegacyDiscount(Money amount) {
         if (amount == null) {
             throw new ShopException("Kwota rabatu nie może być null");
         }

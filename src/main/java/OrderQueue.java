@@ -2,16 +2,16 @@ import java.util.*;
 
 public class OrderQueue {
 
-    private final PriorityQueue<Order> pending = new PriorityQueue<>(
-            Comparator.comparingInt(Order::priority)
+    private final PriorityQueue<LegacyOrder> pending = new PriorityQueue<>(
+            Comparator.comparingInt(LegacyOrder::priority)
                     .reversed()
-                    .thenComparing(Order::id)
+                    .thenComparing(LegacyOrder::id)
     );
 
-    private final Deque<Order> completed = new ArrayDeque<>();
+    private final Deque<LegacyOrder> completed = new ArrayDeque<>();
     private final Map<String, Status> statuses = new LinkedHashMap<>();
 
-    public void submit(Order o) {
+    public void submit(LegacyOrder o) {
         if (statuses.putIfAbsent(o.id(), Status.NOWE) != null) {
             throw new IllegalArgumentException(
                     "Powtórzone ID: " + o.id()
@@ -21,8 +21,8 @@ public class OrderQueue {
         pending.add(o);
     }
 
-    public Optional<Order> processNext() {
-        Order o = pending.poll();
+    public Optional<LegacyOrder> processNext() {
+        LegacyOrder o = pending.poll();
 
         if (o == null) {
             return Optional.empty();
@@ -38,12 +38,12 @@ public class OrderQueue {
         return Optional.of(o);
     }
 
-    public Optional<Order> peekNext() {
+    public Optional<LegacyOrder> peekNext() {
         return Optional.ofNullable(pending.peek());
     }
 
-    public Optional<Order> undoLast() {
-        Order o = completed.pollFirst();
+    public Optional<LegacyOrder> undoLast() {
+        LegacyOrder o = completed.pollFirst();
 
         if (o == null) {
             return Optional.empty();
@@ -55,7 +55,7 @@ public class OrderQueue {
         return Optional.of(o);
     }
 
-    public List<Order> getHistory() {
+    public List<LegacyOrder> getHistory() {
         return List.copyOf(completed);
     }
 
@@ -73,14 +73,14 @@ public class OrderQueue {
     public Set<String> findCustomersWithPendingOrders() {
         Set<String> customers = new TreeSet<>();
 
-        for (Order o : pending) {
+        for (LegacyOrder o : pending) {
             customers.add(o.customer());
         }
 
         return customers;
     }
 
-    public List<Order> getPendingOrders() {
+    public List<LegacyOrder> getPendingOrders() {
         return List.copyOf(pending);
     }
 }
