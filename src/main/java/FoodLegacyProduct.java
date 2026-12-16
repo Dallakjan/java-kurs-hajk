@@ -1,15 +1,15 @@
 import java.time.LocalDate;
 
-public class FoodProduct extends Product implements Perishable {
+public class FoodLegacyProduct extends LegacyProduct implements Perishable {
 
     private String expiryDate;
 
-    public FoodProduct(String sku, String name, Money netPrice, String expiryDate) {
+    public FoodLegacyProduct(String sku, String name, Money netPrice, String expiryDate) {
         this(sku, name, netPrice, expiryDate, 0, null);
     }
 
-    public FoodProduct(String sku, String name, Money netPrice,
-                       String expiryDate, int stock, Supplier supplier) {
+    public FoodLegacyProduct(String sku, String name, Money netPrice,
+                             String expiryDate, int stock, Supplier supplier) {
         super(sku, name, netPrice, Category.GROCERIES, stock, supplier);
         this.expiryDate = expiryDate;
     }

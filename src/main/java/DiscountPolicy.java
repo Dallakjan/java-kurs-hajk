@@ -5,7 +5,7 @@ public interface DiscountPolicy {
 
     String getName();
 
-    default boolean appliesTo(Product p) {
+    default boolean appliesTo(LegacyProduct p) {
         return true;
     }
 }

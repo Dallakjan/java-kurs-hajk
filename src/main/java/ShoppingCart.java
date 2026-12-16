@@ -6,7 +6,7 @@ import java.util.List;
 public class ShoppingCart {
 
     private final DiscountPolicy discountPolicy;
-    private final List<Product> products = new ArrayList<>();
+    private final List<LegacyProduct> legacyProducts = new ArrayList<>();
 
     public ShoppingCart(DiscountPolicy discountPolicy) {
         if (discountPolicy == null) {
@@ -18,38 +18,38 @@ public class ShoppingCart {
         this.discountPolicy = discountPolicy;
     }
 
-    public void add(Product product, int quantity) {
-        Objects.requireNonNull(product);
+    public void add(LegacyProduct legacyProduct, int quantity) {
+        Objects.requireNonNull(legacyProduct);
 
         if (quantity <= 0) {
             throw new ShopException("Ilość musi być dodatnia");
         }
 
-        if (!products.isEmpty() && !products.get(0).getPrice().currency()
-                .equals(product.getPrice().currency())) {
+        if (!legacyProducts.isEmpty() && !legacyProducts.get(0).getPrice().currency()
+                .equals(legacyProduct.getPrice().currency())) {
             throw new ShopException("Waluty się nie zgadzają");
         }
 
         for (int i = 0; i < quantity; i++) {
-            products.add(product);
+            legacyProducts.add(legacyProduct);
         }
     }
 
-    public List<Product> getSortedBy(Comparator<Product> comparator) {
-        List<Product> sorted = new ArrayList<>(products);
+    public List<LegacyProduct> getSortedBy(Comparator<LegacyProduct> comparator) {
+        List<LegacyProduct> sorted = new ArrayList<>(legacyProducts);
         sorted.sort(comparator);
         return sorted;
     }
 
     public void remove(String sku) {
-        products.removeIf(p -> p.getSku().equalsIgnoreCase(sku));
+        legacyProducts.removeIf(p -> p.getSku().equalsIgnoreCase(sku));
     }
 
     public Money getTotal() {
-        String currency = products.isEmpty() ? "PLN" : products.get(0).getPrice().currency();
+        String currency = legacyProducts.isEmpty() ? "PLN" : legacyProducts.get(0).getPrice().currency();
         Money total = Money.zero(currency);
 
-        for (Product p : products) {
+        for (LegacyProduct p : legacyProducts) {
             total = total.add(getPriceAfterDiscount(p));
         }
 
@@ -65,15 +65,15 @@ public class ShoppingCart {
 
         receipt.append("----------------------------------------\n");
 
-        for (Product product : products) {
+        for (LegacyProduct legacyProduct : legacyProducts) {
 
-            Money originalPrice = product.getTotalPrice();
-            Money finalPrice = getPriceAfterDiscount(product);
+            Money originalPrice = legacyProduct.getTotalPrice();
+            Money finalPrice = getPriceAfterDiscount(legacyProduct);
 
             receipt.append(String.format(
                     "%s (%s): %s -> %s%n",
-                    product.getName(),
-                    product.getSku(),
+                    legacyProduct.getName(),
+                    legacyProduct.getSku(),
                     originalPrice,
                     finalPrice
             ));
@@ -85,10 +85,10 @@ public class ShoppingCart {
         return receipt.toString();
     }
 
-    private Money getPriceAfterDiscount(Product product) {
-        Money price = product.getTotalPrice();
+    private Money getPriceAfterDiscount(LegacyProduct legacyProduct) {
+        Money price = legacyProduct.getTotalPrice();
 
-        if (discountPolicy.appliesTo(product)) {
+        if (discountPolicy.appliesTo(legacyProduct)) {
             return discountPolicy.apply(price);
         }
 

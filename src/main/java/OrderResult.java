@@ -1,7 +1,7 @@
 import java.util.List;
 
 public record OrderResult(
-        List<Product> accepted,
+        List<LegacyProduct> accepted,
         List<String> rejected
 ) {
     public OrderResult {
