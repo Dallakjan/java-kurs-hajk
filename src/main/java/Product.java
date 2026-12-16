@@ -24,15 +24,17 @@ public abstract class Product implements Identifiable<String>, Comparable<Produc
                    int stock, Supplier supplier) {
 
         if (sku == null || sku.isBlank()) {
-            throw new IllegalArgumentException("SKU cannot be blank");
+            throw new ShopException("SKU cannot be blank");
         }
 
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Name cannot be blank");
+            throw new ShopException("Name cannot be blank");
         }
 
         if (price == null || price.amount().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Price must be positive");
+            throw new InvalidPriceException(
+                    price == null ? null : price.amount()
+            );
         }
 
         this.sku = sku.trim().toUpperCase(Locale.ROOT);
@@ -57,6 +59,12 @@ public abstract class Product implements Identifiable<String>, Comparable<Produc
 
     public final Money getTotalPrice() {
         return getGrossPrice().add(getShippingCost());
+    }
+
+    public void checkStock(int requested) {
+        if (requested > stock) {
+            throw new OutOfStockException(sku, requested, stock);
+        }
     }
 
     @Override

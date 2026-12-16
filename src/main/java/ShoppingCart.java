@@ -1,6 +1,5 @@
 import java.util.Comparator;
 import java.util.Objects;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,15 +20,16 @@ public class ShoppingCart {
 
     public void add(Product product, int quantity) {
         Objects.requireNonNull(product);
+
         if (quantity <= 0) {
-            throw new IllegalArgumentException("Ilość musi być dodatnia");
-        }
-        if (!products.isEmpty() && !products.get(0).getPrice().currency()
-                .equals(product.getPrice().currency())) {
-            throw new IllegalArgumentException("Waluty się nie zgadzają");
+            throw new ShopException("Ilość musi być dodatnia");
         }
 
-        // Każdy wpis na liście oznacza jedną sztukę.
+        if (!products.isEmpty() && !products.get(0).getPrice().currency()
+                .equals(product.getPrice().currency())) {
+            throw new ShopException("Waluty się nie zgadzają");
+        }
+
         for (int i = 0; i < quantity; i++) {
             products.add(product);
         }
