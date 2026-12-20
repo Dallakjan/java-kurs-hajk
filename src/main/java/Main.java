@@ -1,112 +1,80 @@
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        Catalog catalog = new Catalog();
+        Product mouse = new Product("MYSZ-001", "Mysz", "ELEKTRONIKA", new BigDecimal("100"), 8, 4.5);
 
-        catalog.add(new Product(
-                "E1", "Mysz", new BigDecimal("80"), "Elektronika"
-        ));
+        Product cable = new Product("KABL-002", "Kabel", "ELEKTRONIKA", new BigDecimal("25"), 0, 4.7);
 
-        catalog.add(new Product(
-                "E2", "Klawiatura", new BigDecimal("120"), "Elektronika"
-        ));
+        Product desk = new Product("BIUR-003", "Biurko", "MEBLE", new BigDecimal("800"), 4, 4.6);
 
-        catalog.add(new Product(
-                "E3", "Monitor", new BigDecimal("700"), "Elektronika"
-        ));
+        Product chair = new Product("FOTL-004", "Fotel", "MEBLE", new BigDecimal("600"), 3, 4.4);
 
-        catalog.add(new Product(
-                "F1", "Chleb", new BigDecimal("5.50"), "Żywność"
-        ));
+        List<Product> products = List.of(mouse, cable, desk, chair);
 
-        catalog.add(new Product(
-                "F2", "Mleko", new BigDecimal("4"), "Żywność"
-        ));
+        Order first = new Order("1", "Jan", LocalDate.of(2026, 1, 10), List.of(new OrderLine(mouse, 2), new OrderLine(cable, 5)));
 
-        catalog.add(new Product(
-                "F3", "Ser", new BigDecimal("12"), "Żywność"
-        ));
+        Order second = new Order("2", "Anna", LocalDate.of(2026, 1, 11), List.of(new OrderLine(desk, 1), new OrderLine(chair, 2)));
 
-        catalog.add(new Product(
-                "B1", "Zeszyt", new BigDecimal("6"), "Biuro"
-        ));
+        Order third = new Order("3", "Jan", LocalDate.of(2026, 1, 12), List.of(new OrderLine(mouse, 1)));
 
-        catalog.add(new Product(
-                "B2", "Długopis", new BigDecimal("3"), "Biuro"
-        ));
+        List<Order> orders = List.of(first, second, third);
 
-        PriceList prices = new PriceList();
+        SalesReports reports = new SalesReports(products, orders);
 
-        prices.addThreshold(2, new BigDecimal("5"));
-        prices.addThreshold(3, new BigDecimal("10"));
-        prices.addThreshold(5, new BigDecimal("15"));
+        // CZĘŚĆ 1
 
-        OrderQueue queue = new OrderQueue();
+        System.out.println("=== KATALOG PRODUKTÓW ===");
 
-        OrderService service = new OrderService(catalog, prices, queue);
+        System.out.println(reports.availableSorted());
+        System.out.println(reports.namesInCategory("ELEKTRONIKA"));
+        System.out.println(reports.mostExpensive());
+        System.out.println(reports.bestRatedInCategory("MEBLE"));
+        System.out.println(reports.page(1, 2));
+        System.out.println(reports.allRated());
+        System.out.println(reports.hasOutOfStock());
+        System.out.println(reports.categoryList());
 
-        List<Order> orders = List.of(
-                new Order("Z1", "Anna", 2, List.of("E1", "E2")),
-                new Order("Z2", "Jan", 5, List.of("E3")),
-                new Order("Z3", "Ola", 3, List.of("F1", "F2", "F2")),
-                new Order("Z4", "Piotr", 4,
-                        List.of("B1", "B2", "F1", "F2", "F3")),
-                new Order("Z5", "Anna", 1, List.of("B2", "X1"))
-        );
+        // CZĘŚĆ 2
 
-        System.out.println("Liczba produktów: " + catalog.size());
+        System.out.println("\n=== GRUPOWANIE ===");
 
-        for (String cat : catalog.getCategories()) {
-            System.out.println(cat + ": " + catalog.findByCategory(cat));
-        }
+        System.out.println(reports.byCategory());
+        System.out.println(reports.countByCategory());
+        System.out.println(reports.averageRatingByCategory());
+        System.out.println(reports.productNamesByCategory());
+        System.out.println(reports.mostExpensiveByCategory());
+        System.out.println(reports.splitByAvailability());
+        System.out.println(reports.stockValueByCategory());
 
-        System.out.println("Według nazwy: " + catalog.sortedByName());
+        // CZĘŚĆ 3
 
-        System.out.println("Od najdroższego: "
-                + catalog.sortedByPriceDesc());
+        System.out.println("\n=== ZAMÓWIENIA ===");
 
-        System.out.println("Progi do 5 szt.: "
-                + prices.thresholdsUpTo(5));
+        System.out.println(reports.allOrderedProducts());
+        System.out.println(reports.orderTotal(first));
+        System.out.println(reports.revenueByCustomer());
+        System.out.println(reports.unitsSoldByProduct());
 
-        System.out.println("Rabat dla 4 szt.: "
-                + prices.getDiscountFor(4) + "%");
+        System.out.println("TOP 3:");
 
-        System.out.println("Próg po 3 szt.: "
-                + prices.nextThresholdAfter(3).orElseThrow());
+        reports.top3BestSelling().forEach(p -> System.out.println(p.name()));
 
-        for (Order o : orders) {
-            queue.submit(o);
+        System.out.println(reports.largestOrder());
 
-            List<String> missing = service.findUnavailableSkus(o);
+        // CZĘŚĆ 4
 
-            System.out.println(o.id() + " | " + (missing.isEmpty()
-                    ? service.calculateTotal(o) + " zł"
-                    : "Brakujące SKU: " + missing));
-        }
+        System.out.println("\n=== STATYSTYKI ===");
 
-        for (int i = 0; i < 3; i++) {
-            System.out.println("Zrealizowano: "
-                    + queue.processNext().orElseThrow().id());
-        }
+        System.out.println(reports.stockStatistics());
+        System.out.println(reports.priceStatsByCategory());
 
-        System.out.println("Cofnięto: "
-                + queue.undoLast().orElseThrow().id());
+        System.out.println("\n=== RAPORT SPRZEDAŻY ===");
 
-        System.out.println("Następne: "
-                + queue.peekNext().orElseThrow().id());
-
-        System.out.println("Historia: " + queue.getHistory());
-
-        System.out.println("Statusy: " + queue.groupByStatus());
-
-        System.out.println("Klienci: "
-                + queue.findCustomersWithPendingOrders());
-
-        System.out.println("SKU w kolejce: "
-                + service.countProductsInPendingOrders());
+        System.out.println(reports.textReport());
     }
 }
