@@ -1,8 +1,9 @@
+import java.time.LocalDate;
 import java.util.List;
 
-public record Order(String id, String customer, int priority, List<String> skus) {
+public record Order(String id, String customer, LocalDate date, List<OrderLine> lines) {
 
     public Order {
-        skus = List.copyOf(skus);
+        lines = List.copyOf(lines);
     }
 }
