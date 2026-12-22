@@ -1,80 +1,120 @@
-import java.math.BigDecimal;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Main {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
 
-        Product mouse = new Product("MYSZ-001", "Mysz", "ELEKTRONIKA", new BigDecimal("100"), 8, 4.5);
+        Path input = Path.of("sales.csv");
+        Path json = Path.of("report.json");
+        Path csv = Path.of("categories.csv");
+        Path api = Path.of("api-response.json");
 
-        Product cable = new Product("KABL-002", "Kabel", "ELEKTRONIKA", new BigDecimal("25"), 0, 4.7);
+        List<String> rows = new ArrayList<>();
 
-        Product desk = new Product("BIUR-003", "Biurko", "MEBLE", new BigDecimal("800"), 4, 4.6);
+        rows.add("date,product_id,product_name,category,quantity,unit_price");
 
-        Product chair = new Product("FOTL-004", "Fotel", "MEBLE", new BigDecimal("600"), 3, 4.4);
+        for (int day = 1; day <= 6; day++) {
 
-        List<Product> products = List.of(mouse, cable, desk, chair);
+            LocalDate date = LocalDate.of(2026, 1, day);
 
-        Order first = new Order("1", "Jan", LocalDate.of(2026, 1, 10), List.of(new OrderLine(mouse, 2), new OrderLine(cable, 5)));
+            rows.add(date + ",1,Mysz,Elektronika," + day + ",99.99");
+            rows.add(date + ",2,Biurko,Meble,1,800.00");
+            rows.add(date + ",3,Piłka,Sport,3,49.50");
+            rows.add(date + ",4,Kawa,Żywność,4,30.00");
+            rows.add(date + ",5,Java,Książki,2,75.90");
+        }
 
-        Order second = new Order("2", "Anna", LocalDate.of(2026, 1, 11), List.of(new OrderLine(desk, 1), new OrderLine(chair, 2)));
+        rows.add(4, "2026-01-01,6,Kabel");
+        rows.add(9, "2026-01-02,1,Mysz,Elektronika,dwa,99.99");
+        rows.add(15, "2026-02-30,2,Biurko,Meble,1,800.00");
+        rows.add(20, "");
 
-        Order third = new Order("3", "Jan", LocalDate.of(2026, 1, 12), List.of(new OrderLine(mouse, 1)));
-
-        List<Order> orders = List.of(first, second, third);
-
-        SalesReports reports = new SalesReports(products, orders);
+        Files.write(input, rows);
 
         // CZĘŚĆ 1
 
-        System.out.println("=== KATALOG PRODUKTÓW ===");
+        SalesLoader loader = new SalesLoader();
 
-        System.out.println(reports.availableSorted());
-        System.out.println(reports.namesInCategory("ELEKTRONIKA"));
-        System.out.println(reports.mostExpensive());
-        System.out.println(reports.bestRatedInCategory("MEBLE"));
-        System.out.println(reports.page(1, 2));
-        System.out.println(reports.allRated());
-        System.out.println(reports.hasOutOfStock());
-        System.out.println(reports.categoryList());
+        List<Sale> sales = loader.load(input);
+
+        System.out.println("Wczytano: " + loader.getLoadedCount());
+        System.out.println("Pominięto: " + loader.getSkippedCount());
 
         // CZĘŚĆ 2
 
-        System.out.println("\n=== GRUPOWANIE ===");
+        SalesAnalyzer analyzer = new SalesAnalyzer();
 
-        System.out.println(reports.byCategory());
-        System.out.println(reports.countByCategory());
-        System.out.println(reports.averageRatingByCategory());
-        System.out.println(reports.productNamesByCategory());
-        System.out.println(reports.mostExpensiveByCategory());
-        System.out.println(reports.splitByAvailability());
-        System.out.println(reports.stockValueByCategory());
+        Report report = new Report(LocalDate.now(), loader.getLoadedCount(), loader.getSkippedCount(), analyzer.totalRevenue(sales), analyzer.topByRevenue(sales, 5), analyzer.categorySummaries(sales));
+
+        System.out.println("Łączny przychód: " + report.totalRevenue());
+        System.out.println("Najlepszy dzień: " + analyzer.bestSellingDay(sales).orElseThrow());
+        System.out.println("Przychody: " + analyzer.revenueByCategory(sales));
+        System.out.println("Średnie ceny: " + analyzer.averagePriceByCategory(sales));
 
         // CZĘŚĆ 3
 
-        System.out.println("\n=== ZAMÓWIENIA ===");
+        ReportService service = new ReportService();
 
-        System.out.println(reports.allOrderedProducts());
-        System.out.println(reports.orderTotal(first));
-        System.out.println(reports.revenueByCustomer());
-        System.out.println(reports.unitsSoldByProduct());
+        service.exportJson(report, json);
+        service.exportCsv(report.categories(), csv);
 
-        System.out.println("TOP 3:");
+        Report loaded = service.loadReport(json);
 
-        reports.top3BestSelling().forEach(p -> System.out.println(p.name()));
+        if (loaded.totalRevenue().compareTo(report.totalRevenue()) != 0) {
+            throw new IllegalStateException("Przychód zmienił się po odczycie raportu");
+        }
 
-        System.out.println(reports.largestOrder());
+        System.out.println("Przychód po odczycie JSON jest zgodny.");
 
         // CZĘŚĆ 4
 
-        System.out.println("\n=== STATYSTYKI ===");
+        Files.writeString(api, """
+                {
+                  "status": "ok",
+                  "meta": {
+                    "requestId": "abc-123",
+                    "durationMs": 42
+                  },
+                  "data": {
+                    "sales": [
+                      {
+                        "date": "2026-01-01",
+                        "productId": 1,
+                        "productName": "Mysz",
+                        "category": "Elektronika",
+                        "quantity": 2,
+                        "unitPrice": 99.99
+                      },
+                      {
+                        "date": "2026-01-02",
+                        "productId": 2,
+                        "productName": "Biurko",
+                        "category": "Meble",
+                        "quantity": 1,
+                        "unitPrice": 800.00
+                      },
+                      {
+                        "date": "2026-01-03",
+                        "productId": 3,
+                        "productName": "Piłka",
+                        "category": "Sport",
+                        "quantity": 3,
+                        "unitPrice": 49.50
+                      }
+                    ]
+                  }
+                }
+                """);
 
-        System.out.println(reports.stockStatistics());
-        System.out.println(reports.priceStatsByCategory());
+        List<Sale> apiSales = service.readFromApiResponse(api);
 
-        System.out.println("\n=== RAPORT SPRZEDAŻY ===");
+        System.out.println("Liczba sprzedaży z API: " + apiSales.size());
 
-        System.out.println(reports.textReport());
+        apiSales.forEach(System.out::println);
     }
 }
