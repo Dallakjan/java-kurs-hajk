@@ -1,112 +1,92 @@
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        Catalog catalog = new Catalog();
+        Product mouse = new Product("MYSZ-001", "Mysz", new BigDecimal("100"), 8, "ELEKTRONIKA");
 
-        catalog.add(new Product(
-                "E1", "Mysz", new BigDecimal("80"), "Elektronika"
-        ));
+        List<Product> products = List.of(mouse,
 
-        catalog.add(new Product(
-                "E2", "Klawiatura", new BigDecimal("120"), "Elektronika"
-        ));
+                new Product("KABL-002", "Kabel", new BigDecimal("25"), 10, "ELEKTRONIKA"),
 
-        catalog.add(new Product(
-                "E3", "Monitor", new BigDecimal("700"), "Elektronika"
-        ));
+                new Product("EKRA-003", "Monitor", new BigDecimal("1000"), 2, "ELEKTRONIKA"),
 
-        catalog.add(new Product(
-                "F1", "Chleb", new BigDecimal("5.50"), "Żywność"
-        ));
+                new Product("LAPT-004", "Laptop", new BigDecimal("3200"), 3, "ELEKTRONIKA"),
 
-        catalog.add(new Product(
-                "F2", "Mleko", new BigDecimal("4"), "Żywność"
-        ));
+                new Product("PAP-05", "Papier", new BigDecimal("18"), 0, "BIURO"),
 
-        catalog.add(new Product(
-                "F3", "Ser", new BigDecimal("12"), "Żywność"
-        ));
+                new Product("FOTE-006", "Fotel", new BigDecimal("450"), 4, "BIURO"));
 
-        catalog.add(new Product(
-                "B1", "Zeszyt", new BigDecimal("6"), "Biuro"
-        ));
+        // CZĘŚĆ 1 - Predicate
 
-        catalog.add(new Product(
-                "B2", "Długopis", new BigDecimal("3"), "Biuro"
-        ));
+        show("Dostępne i tanie", products, ProductFilters.IN_STOCK.and(ProductFilters.CHEAP));
 
-        PriceList prices = new PriceList();
+        show("Tanie albo drogie", products, ProductFilters.CHEAP.or(ProductFilters.EXPENSIVE));
 
-        prices.addThreshold(2, new BigDecimal("5"));
-        prices.addThreshold(3, new BigDecimal("10"));
-        prices.addThreshold(5, new BigDecimal("15"));
+        show("Niedostępne", products, ProductFilters.IN_STOCK.negate());
 
-        OrderQueue queue = new OrderQueue();
+        show("Dostępna elektronika 100–1000 zł", products, ProductFilters.IN_STOCK.and(p -> "ELEKTRONIKA".equals(p.category())).and(ProductFilters.priceBetween(new BigDecimal("100"), new BigDecimal("1000"))));
 
-        OrderService service = new OrderService(catalog, prices, queue);
+        show("Błędny SKU", products, ProductFilters.HAS_VALID_SKU.negate());
 
-        List<Order> orders = List.of(
-                new Order("Z1", "Anna", 2, List.of("E1", "E2")),
-                new Order("Z2", "Jan", 5, List.of("E3")),
-                new Order("Z3", "Ola", 3, List.of("F1", "F2", "F2")),
-                new Order("Z4", "Piotr", 4,
-                        List.of("B1", "B2", "F1", "F2", "F3")),
-                new Order("Z5", "Anna", 1, List.of("B2", "X1"))
-        );
+        show("Co najmniej 5 sztuk", products, ProductFilters.stockAtLeast(5));
 
-        System.out.println("Liczba produktów: " + catalog.size());
+        // CZĘŚĆ 2 - Function
 
-        for (String cat : catalog.getCategories()) {
-            System.out.println(cat + ": " + catalog.findByCategory(cat));
-        }
+        Function<Product, String> shippingFirst = PriceCalculator.BASE_PRICE.andThen(PriceCalculator.WITH_SHIPPING).andThen(PriceCalculator.WITH_VAT).andThen(PriceCalculator.FORMAT);
 
-        System.out.println("Według nazwy: " + catalog.sortedByName());
+        Function<Product, String> discountedLabel = PriceCalculator.BASE_PRICE.andThen(PriceCalculator.discount(new BigDecimal("10"))).andThen(PriceCalculator.WITH_VAT).andThen(PriceCalculator.WITH_SHIPPING).andThen(PriceCalculator.FORMAT);
 
-        System.out.println("Od najdroższego: "
-                + catalog.sortedByPriceDesc());
+        System.out.println("VAT, wysyłka: " + PriceCalculator.fullPriceLabel.apply(mouse));
 
-        System.out.println("Progi do 5 szt.: "
-                + prices.thresholdsUpTo(5));
+        System.out.println("Wysyłka, VAT: " + shippingFirst.apply(mouse));
 
-        System.out.println("Rabat dla 4 szt.: "
-                + prices.getDiscountFor(4) + "%");
+        System.out.println("Rabat 10%, VAT, wysyłka: " + discountedLabel.apply(mouse));
 
-        System.out.println("Próg po 3 szt.: "
-                + prices.nextThresholdAfter(3).orElseThrow());
+        // CZĘŚĆ 3 - Consumer i Supplier
 
-        for (Order o : orders) {
-            queue.submit(o);
+        Customer customer = new Customer("C1", "Anna", "anna@example.com", true, 12);
 
-            List<String> missing = service.findUnavailableSkus(o);
+        OrderProcessor processor = new OrderProcessor();
 
-            System.out.println(o.id() + " | " + (missing.isEmpty()
-                    ? service.calculateTotal(o) + " zł"
-                    : "Brakujące SKU: " + missing));
-        }
+        Order order = processor.createOrder(customer, List.of(mouse, mouse, mouse, mouse, mouse, mouse), processor.generateOrderId);
 
-        for (int i = 0; i < 3; i++) {
-            System.out.println("Zrealizowano: "
-                    + queue.processNext().orElseThrow().id());
-        }
+        processor.buildPipeline(true, true).accept(order);
 
-        System.out.println("Cofnięto: "
-                + queue.undoLast().orElseThrow().id());
+        Order second = processor.createOrder(customer, List.of(mouse), processor.generateOrderId);
 
-        System.out.println("Następne: "
-                + queue.peekNext().orElseThrow().id());
+        processor.buildPipeline(false, false).accept(second);
 
-        System.out.println("Historia: " + queue.getHistory());
+        System.out.println("Dziennik: " + processor.getAuditLog());
 
-        System.out.println("Statusy: " + queue.groupByStatus());
+        // CZĘŚĆ 4 - DiscountPolicy
 
-        System.out.println("Klienci: "
-                + queue.findCustomersWithPendingOrders());
+        DiscountPolicy premium = o -> o.customer().premium() ? o.total().multiply(new BigDecimal("0.10")) : BigDecimal.ZERO;
 
-        System.out.println("SKU w kolejce: "
-                + service.countProductsInPendingOrders());
+        DiscountPolicy above500 = o -> o.total().compareTo(new BigDecimal("500")) > 0 ? o.total().multiply(new BigDecimal("0.05")) : BigDecimal.ZERO;
+
+        DiscountPolicy moreThanFive = o -> o.items().size() > 5 ? new BigDecimal("20") : BigDecimal.ZERO;
+
+        DiscountPolicy combined = DiscountPolicy.none().andThen(premium).andThen(above500).andThen(moreThanFive);
+
+        BigDecimal discount = combined.apply(order);
+
+        System.out.println(order.id() + " przed rabatem: " + PriceCalculator.FORMAT.apply(order.total()));
+
+        System.out.println("Łączny rabat: " + PriceCalculator.FORMAT.apply(discount));
+
+        System.out.println("Po rabacie: " + PriceCalculator.FORMAT.apply(order.total().subtract(discount)));
+    }
+
+    private static void show(String label, List<Product> products, Predicate<Product> condition) {
+        System.out.print(label + ": ");
+
+        ProductFilters.filter(products, condition).stream().map(Product::name).forEach(name -> System.out.print(name + " "));
+
+        System.out.println();
     }
 }

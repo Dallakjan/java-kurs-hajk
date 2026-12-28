@@ -1,11 +1,15 @@
+import java.math.BigDecimal;
 
+@FunctionalInterface
 public interface DiscountPolicy {
 
-    Money apply(Money price);
+    BigDecimal apply(Order order);
 
-    String getName();
+    default DiscountPolicy andThen(DiscountPolicy next) {
+        return order -> apply(order).add(next.apply(order));
+    }
 
-    default boolean appliesTo(LegacyProduct p) {
-        return true;
+    static DiscountPolicy none() {
+        return order -> BigDecimal.ZERO;
     }
 }

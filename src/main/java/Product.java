@@ -1,13 +1,12 @@
 import java.math.BigDecimal;
 import java.util.Objects;
 
-public record Product(String sku, String name, BigDecimal price, String category)
-        implements Comparable<Product> {
+public record Product(String sku, String name, BigDecimal price, int stock,
+                      String category) implements Comparable<Product> {
 
     @Override
     public boolean equals(Object obj) {
-        return obj instanceof Product other
-                && Objects.equals(sku, other.sku);
+        return obj instanceof Product other && Objects.equals(sku, other.sku);
     }
 
     @Override

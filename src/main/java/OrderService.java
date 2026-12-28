@@ -14,7 +14,7 @@ public class OrderService {
         this.queue = queue;
     }
 
-    public BigDecimal calculateTotal(Order o) {
+    public BigDecimal calculateTotal(LegacyOrder o) {
         BigDecimal sum = BigDecimal.ZERO;
 
         for (String sku : o.skus()) {
@@ -35,7 +35,7 @@ public class OrderService {
                 .setScale(2, RoundingMode.HALF_UP);
     }
 
-    public List<String> findUnavailableSkus(Order o) {
+    public List<String> findUnavailableSkus(LegacyOrder o) {
         Set<String> available = catalog.getSkus();
 
         return o.skus().stream()
@@ -46,7 +46,7 @@ public class OrderService {
     public Map<String, Long> countProductsInPendingOrders() {
         Map<String, Long> counts = new TreeMap<>();
 
-        for (Order o : queue.getPendingOrders()) {
+        for (LegacyOrder o : queue.getPendingOrders()) {
             for (String sku : o.skus()) {
                 counts.merge(sku, 1L, Long::sum);
             }

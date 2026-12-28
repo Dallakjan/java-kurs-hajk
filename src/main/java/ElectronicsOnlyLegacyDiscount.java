@@ -1,4 +1,4 @@
-public class ElectronicsOnlyDiscount implements DiscountPolicy {
+public class ElectronicsOnlyLegacyDiscount implements LegacyDiscountPolicy {
 
     @Override
     public Money apply(Money price) {

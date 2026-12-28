@@ -1,8 +1,8 @@
-public class PercentageDiscount implements DiscountPolicy {
+public class PercentageLegacyDiscount implements LegacyDiscountPolicy {
 
     private final int percentage;
 
-    public PercentageDiscount(int percentage) {
+    public PercentageLegacyDiscount(int percentage) {
         if (percentage < 0 || percentage > 100) {
             throw new ShopException(
                     "Procent rabatu musi być od 0 do 100"

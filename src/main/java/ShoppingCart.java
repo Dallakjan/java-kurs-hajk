@@ -5,10 +5,10 @@ import java.util.List;
 
 public class ShoppingCart {
 
-    private final DiscountPolicy discountPolicy;
+    private final LegacyDiscountPolicy discountPolicy;
     private final List<LegacyProduct> legacyProducts = new ArrayList<>();
 
-    public ShoppingCart(DiscountPolicy discountPolicy) {
+    public ShoppingCart(LegacyDiscountPolicy discountPolicy) {
         if (discountPolicy == null) {
             throw new NullPointerException(
                     "Polityka rabatowa nie może być null"
