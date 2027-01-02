@@ -1,92 +1,80 @@
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
-import java.util.function.Function;
-import java.util.function.Predicate;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        Product mouse = new Product("MYSZ-001", "Mysz", new BigDecimal("100"), 8, "ELEKTRONIKA");
+        Product mouse = new Product("MYSZ-001", "Mysz", "ELEKTRONIKA", new BigDecimal("100"), 8, 4.5);
 
-        List<Product> products = List.of(mouse,
+        Product cable = new Product("KABL-002", "Kabel", "ELEKTRONIKA", new BigDecimal("25"), 0, 4.7);
 
-                new Product("KABL-002", "Kabel", new BigDecimal("25"), 10, "ELEKTRONIKA"),
+        Product desk = new Product("BIUR-003", "Biurko", "MEBLE", new BigDecimal("800"), 4, 4.6);
 
-                new Product("EKRA-003", "Monitor", new BigDecimal("1000"), 2, "ELEKTRONIKA"),
+        Product chair = new Product("FOTL-004", "Fotel", "MEBLE", new BigDecimal("600"), 3, 4.4);
 
-                new Product("LAPT-004", "Laptop", new BigDecimal("3200"), 3, "ELEKTRONIKA"),
+        List<Product> products = List.of(mouse, cable, desk, chair);
 
-                new Product("PAP-05", "Papier", new BigDecimal("18"), 0, "BIURO"),
+        Order first = new Order("1", "Jan", LocalDate.of(2026, 1, 10), List.of(new OrderLine(mouse, 2), new OrderLine(cable, 5)));
 
-                new Product("FOTE-006", "Fotel", new BigDecimal("450"), 4, "BIURO"));
+        Order second = new Order("2", "Anna", LocalDate.of(2026, 1, 11), List.of(new OrderLine(desk, 1), new OrderLine(chair, 2)));
 
-        // CZĘŚĆ 1 - Predicate
+        Order third = new Order("3", "Jan", LocalDate.of(2026, 1, 12), List.of(new OrderLine(mouse, 1)));
 
-        show("Dostępne i tanie", products, ProductFilters.IN_STOCK.and(ProductFilters.CHEAP));
+        List<Order> orders = List.of(first, second, third);
 
-        show("Tanie albo drogie", products, ProductFilters.CHEAP.or(ProductFilters.EXPENSIVE));
+        SalesReports reports = new SalesReports(products, orders);
 
-        show("Niedostępne", products, ProductFilters.IN_STOCK.negate());
+        // CZĘŚĆ 1
 
-        show("Dostępna elektronika 100–1000 zł", products, ProductFilters.IN_STOCK.and(p -> "ELEKTRONIKA".equals(p.category())).and(ProductFilters.priceBetween(new BigDecimal("100"), new BigDecimal("1000"))));
+        System.out.println("=== KATALOG PRODUKTÓW ===");
 
-        show("Błędny SKU", products, ProductFilters.HAS_VALID_SKU.negate());
+        System.out.println(reports.availableSorted());
+        System.out.println(reports.namesInCategory("ELEKTRONIKA"));
+        System.out.println(reports.mostExpensive());
+        System.out.println(reports.bestRatedInCategory("MEBLE"));
+        System.out.println(reports.page(1, 2));
+        System.out.println(reports.allRated());
+        System.out.println(reports.hasOutOfStock());
+        System.out.println(reports.categoryList());
 
-        show("Co najmniej 5 sztuk", products, ProductFilters.stockAtLeast(5));
+        // CZĘŚĆ 2
 
-        // CZĘŚĆ 2 - Function
+        System.out.println("\n=== GRUPOWANIE ===");
 
-        Function<Product, String> shippingFirst = PriceCalculator.BASE_PRICE.andThen(PriceCalculator.WITH_SHIPPING).andThen(PriceCalculator.WITH_VAT).andThen(PriceCalculator.FORMAT);
+        System.out.println(reports.byCategory());
+        System.out.println(reports.countByCategory());
+        System.out.println(reports.averageRatingByCategory());
+        System.out.println(reports.productNamesByCategory());
+        System.out.println(reports.mostExpensiveByCategory());
+        System.out.println(reports.splitByAvailability());
+        System.out.println(reports.stockValueByCategory());
 
-        Function<Product, String> discountedLabel = PriceCalculator.BASE_PRICE.andThen(PriceCalculator.discount(new BigDecimal("10"))).andThen(PriceCalculator.WITH_VAT).andThen(PriceCalculator.WITH_SHIPPING).andThen(PriceCalculator.FORMAT);
+        // CZĘŚĆ 3
 
-        System.out.println("VAT, wysyłka: " + PriceCalculator.fullPriceLabel.apply(mouse));
+        System.out.println("\n=== ZAMÓWIENIA ===");
 
-        System.out.println("Wysyłka, VAT: " + shippingFirst.apply(mouse));
+        System.out.println(reports.allOrderedProducts());
+        System.out.println(reports.orderTotal(first));
+        System.out.println(reports.revenueByCustomer());
+        System.out.println(reports.unitsSoldByProduct());
 
-        System.out.println("Rabat 10%, VAT, wysyłka: " + discountedLabel.apply(mouse));
+        System.out.println("TOP 3:");
 
-        // CZĘŚĆ 3 - Consumer i Supplier
+        reports.top3BestSelling().forEach(p -> System.out.println(p.name()));
 
-        Customer customer = new Customer("C1", "Anna", "anna@example.com", true, 12);
+        System.out.println(reports.largestOrder());
 
-        OrderProcessor processor = new OrderProcessor();
+        // CZĘŚĆ 4
 
-        Order order = processor.createOrder(customer, List.of(mouse, mouse, mouse, mouse, mouse, mouse), processor.generateOrderId);
+        System.out.println("\n=== STATYSTYKI ===");
 
-        processor.buildPipeline(true, true).accept(order);
+        System.out.println(reports.stockStatistics());
+        System.out.println(reports.priceStatsByCategory());
 
-        Order second = processor.createOrder(customer, List.of(mouse), processor.generateOrderId);
+        System.out.println("\n=== RAPORT SPRZEDAŻY ===");
 
-        processor.buildPipeline(false, false).accept(second);
-
-        System.out.println("Dziennik: " + processor.getAuditLog());
-
-        // CZĘŚĆ 4 - DiscountPolicy
-
-        DiscountPolicy premium = o -> o.customer().premium() ? o.total().multiply(new BigDecimal("0.10")) : BigDecimal.ZERO;
-
-        DiscountPolicy above500 = o -> o.total().compareTo(new BigDecimal("500")) > 0 ? o.total().multiply(new BigDecimal("0.05")) : BigDecimal.ZERO;
-
-        DiscountPolicy moreThanFive = o -> o.items().size() > 5 ? new BigDecimal("20") : BigDecimal.ZERO;
-
-        DiscountPolicy combined = DiscountPolicy.none().andThen(premium).andThen(above500).andThen(moreThanFive);
-
-        BigDecimal discount = combined.apply(order);
-
-        System.out.println(order.id() + " przed rabatem: " + PriceCalculator.FORMAT.apply(order.total()));
-
-        System.out.println("Łączny rabat: " + PriceCalculator.FORMAT.apply(discount));
-
-        System.out.println("Po rabacie: " + PriceCalculator.FORMAT.apply(order.total().subtract(discount)));
-    }
-
-    private static void show(String label, List<Product> products, Predicate<Product> condition) {
-        System.out.print(label + ": ");
-
-        ProductFilters.filter(products, condition).stream().map(Product::name).forEach(name -> System.out.print(name + " "));
-
-        System.out.println();
+        System.out.println(reports.textReport());
     }
 }
