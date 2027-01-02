@@ -1,80 +1,154 @@
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class Main {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
 
-        Product mouse = new Product("MYSZ-001", "Mysz", "ELEKTRONIKA", new BigDecimal("100"), 8, 4.5);
+        testBookingSystem();
+        testAdjacentReservations();
+        testOrderProcessor();
+        testAsyncProcessor();
+    }
 
-        Product cable = new Product("KABL-002", "Kabel", "ELEKTRONIKA", new BigDecimal("25"), 0, 4.7);
+    private static void testBookingSystem() throws Exception {
 
-        Product desk = new Product("BIUR-003", "Biurko", "MEBLE", new BigDecimal("800"), 4, 4.6);
+        System.out.println("=== BOOKING SYSTEM ===");
 
-        Product chair = new Product("FOTL-004", "Fotel", "MEBLE", new BigDecimal("600"), 3, 4.4);
+        for (int run = 1; run <= 10; run++) {
 
-        List<Product> products = List.of(mouse, cable, desk, chair);
+            BookingSystem bookingSystem = new BookingSystem();
+            ExecutorService executor = Executors.newFixedThreadPool(10);
 
-        Order first = new Order("1", "Jan", LocalDate.of(2026, 1, 10), List.of(new OrderLine(mouse, 2), new OrderLine(cable, 5)));
+            CountDownLatch start = new CountDownLatch(1);
+            AtomicInteger successful = new AtomicInteger();
 
-        Order second = new Order("2", "Anna", LocalDate.of(2026, 1, 11), List.of(new OrderLine(desk, 1), new OrderLine(chair, 2)));
+            for (int i = 1; i <= 10; i++) {
 
-        Order third = new Order("3", "Jan", LocalDate.of(2026, 1, 12), List.of(new OrderLine(mouse, 1)));
+                int customer = i;
 
-        List<Order> orders = List.of(first, second, third);
+                executor.submit(() -> {
+                    try {
+                        start.await();
 
-        SalesReports reports = new SalesReports(products, orders);
+                        for (int seat = 1; seat <= 5; seat++) {
+                            if (bookingSystem.reserve(
+                                    seat,
+                                    "Customer " + customer
+                            )) {
+                                successful.incrementAndGet();
+                            }
+                        }
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                });
+            }
 
-        // CZĘŚĆ 1
+            start.countDown();
+            executor.shutdown();
 
-        System.out.println("=== KATALOG PRODUKTÓW ===");
+            while (!executor.isTerminated()) {
+                Thread.sleep(10);
+            }
 
-        System.out.println(reports.availableSorted());
-        System.out.println(reports.namesInCategory("ELEKTRONIKA"));
-        System.out.println(reports.mostExpensive());
-        System.out.println(reports.bestRatedInCategory("MEBLE"));
-        System.out.println(reports.page(1, 2));
-        System.out.println(reports.allRated());
-        System.out.println(reports.hasOutOfStock());
-        System.out.println(reports.categoryList());
+            System.out.println("Run: " + run);
+            System.out.println("Successful: " + successful.get());
+            System.out.println(bookingSystem.reservations());
 
-        // CZĘŚĆ 2
+            if (successful.get() != 5) {
+                throw new AssertionError("Booking test failed");
+            }
+        }
+    }
 
-        System.out.println("\n=== GRUPOWANIE ===");
+    private static void testAdjacentReservations() throws Exception {
 
-        System.out.println(reports.byCategory());
-        System.out.println(reports.countByCategory());
-        System.out.println(reports.averageRatingByCategory());
-        System.out.println(reports.productNamesByCategory());
-        System.out.println(reports.mostExpensiveByCategory());
-        System.out.println(reports.splitByAvailability());
-        System.out.println(reports.stockValueByCategory());
+        System.out.println("\n=== ADJACENT RESERVATIONS ===");
 
-        // CZĘŚĆ 3
+        BookingSystem bookingSystem = new BookingSystem();
 
-        System.out.println("\n=== ZAMÓWIENIA ===");
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch start = new CountDownLatch(1);
 
-        System.out.println(reports.allOrderedProducts());
-        System.out.println(reports.orderTotal(first));
-        System.out.println(reports.revenueByCustomer());
-        System.out.println(reports.unitsSoldByProduct());
+        Future<Boolean> first = executor.submit(() -> {
+            start.await();
+            return bookingSystem.reserveAdjacent(1, 3, "Customer A");
+        });
 
-        System.out.println("TOP 3:");
+        Future<Boolean> second = executor.submit(() -> {
+            start.await();
+            return bookingSystem.reserveAdjacent(3, 3, "Customer B");
+        });
 
-        reports.top3BestSelling().forEach(p -> System.out.println(p.name()));
+        start.countDown();
 
-        System.out.println(reports.largestOrder());
+        System.out.println("First: " + first.get());
+        System.out.println("Second: " + second.get());
 
-        // CZĘŚĆ 4
+        System.out.println(bookingSystem.reservations());
 
-        System.out.println("\n=== STATYSTYKI ===");
+        executor.shutdown();
+    }
 
-        System.out.println(reports.stockStatistics());
-        System.out.println(reports.priceStatsByCategory());
+    private static void testOrderProcessor() throws Exception {
 
-        System.out.println("\n=== RAPORT SPRZEDAŻY ===");
+        System.out.println("\n=== ORDER PROCESSOR ===");
 
-        System.out.println(reports.textReport());
+        OrderProcessor processor = new OrderProcessor(4);
+
+        try {
+            List<OrderResult> results =
+                    processor.processAll(createOrders());
+
+            results.forEach(System.out::println);
+        } finally {
+            processor.shutdown();
+        }
+    }
+
+    private static void testAsyncProcessor() {
+
+        System.out.println("\n=== ASYNC PROCESSOR ===");
+
+        OrderAsyncProcessor processor = new OrderAsyncProcessor(4);
+
+        try {
+            List<Order> orders = createOrders();
+
+            System.out.println(
+                    processor.processAsync(orders.get(0)).join()
+            );
+
+            System.out.println(
+                    processor.buildSummary(orders.get(0)).join()
+            );
+
+            List<OrderResult> results =
+                    processor.processAllAsync(orders);
+
+            results.forEach(System.out::println);
+
+        } finally {
+            processor.shutdown();
+        }
+    }
+
+    private static List<Order> createOrders() {
+
+        List<Order> orders = new ArrayList<>();
+
+        orders.add(new Order("1", "Alice", new BigDecimal("100")));
+        orders.add(new Order("2", "Bob", new BigDecimal("200")));
+        orders.add(new Order("3", "Charlie", new BigDecimal("300")));
+        orders.add(new Order("4", "David", new BigDecimal("400")));
+
+        return orders;
     }
 }
