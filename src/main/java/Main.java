@@ -1,120 +1,154 @@
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.time.LocalDate;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class Main {
 
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) throws Exception {
 
-        Path input = Path.of("sales.csv");
-        Path json = Path.of("report.json");
-        Path csv = Path.of("categories.csv");
-        Path api = Path.of("api-response.json");
+        testBookingSystem();
+        testAdjacentReservations();
+        testOrderProcessor();
+        testAsyncProcessor();
+    }
 
-        List<String> rows = new ArrayList<>();
+    private static void testBookingSystem() throws Exception {
 
-        rows.add("date,product_id,product_name,category,quantity,unit_price");
+        System.out.println("=== BOOKING SYSTEM ===");
 
-        for (int day = 1; day <= 6; day++) {
+        for (int run = 1; run <= 10; run++) {
 
-            LocalDate date = LocalDate.of(2026, 1, day);
+            BookingSystem bookingSystem = new BookingSystem();
+            ExecutorService executor = Executors.newFixedThreadPool(10);
 
-            rows.add(date + ",1,Mysz,Elektronika," + day + ",99.99");
-            rows.add(date + ",2,Biurko,Meble,1,800.00");
-            rows.add(date + ",3,Piłka,Sport,3,49.50");
-            rows.add(date + ",4,Kawa,Żywność,4,30.00");
-            rows.add(date + ",5,Java,Książki,2,75.90");
+            CountDownLatch start = new CountDownLatch(1);
+            AtomicInteger successful = new AtomicInteger();
+
+            for (int i = 1; i <= 10; i++) {
+
+                int customer = i;
+
+                executor.submit(() -> {
+                    try {
+                        start.await();
+
+                        for (int seat = 1; seat <= 5; seat++) {
+                            if (bookingSystem.reserve(
+                                    seat,
+                                    "Customer " + customer
+                            )) {
+                                successful.incrementAndGet();
+                            }
+                        }
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                });
+            }
+
+            start.countDown();
+            executor.shutdown();
+
+            while (!executor.isTerminated()) {
+                Thread.sleep(10);
+            }
+
+            System.out.println("Run: " + run);
+            System.out.println("Successful: " + successful.get());
+            System.out.println(bookingSystem.reservations());
+
+            if (successful.get() != 5) {
+                throw new AssertionError("Booking test failed");
+            }
         }
+    }
 
-        rows.add(4, "2026-01-01,6,Kabel");
-        rows.add(9, "2026-01-02,1,Mysz,Elektronika,dwa,99.99");
-        rows.add(15, "2026-02-30,2,Biurko,Meble,1,800.00");
-        rows.add(20, "");
+    private static void testAdjacentReservations() throws Exception {
 
-        Files.write(input, rows);
+        System.out.println("\n=== ADJACENT RESERVATIONS ===");
 
-        // CZĘŚĆ 1
+        BookingSystem bookingSystem = new BookingSystem();
 
-        SalesLoader loader = new SalesLoader();
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+        CountDownLatch start = new CountDownLatch(1);
 
-        List<Sale> sales = loader.load(input);
+        Future<Boolean> first = executor.submit(() -> {
+            start.await();
+            return bookingSystem.reserveAdjacent(1, 3, "Customer A");
+        });
 
-        System.out.println("Wczytano: " + loader.getLoadedCount());
-        System.out.println("Pominięto: " + loader.getSkippedCount());
+        Future<Boolean> second = executor.submit(() -> {
+            start.await();
+            return bookingSystem.reserveAdjacent(3, 3, "Customer B");
+        });
 
-        // CZĘŚĆ 2
+        start.countDown();
 
-        SalesAnalyzer analyzer = new SalesAnalyzer();
+        System.out.println("First: " + first.get());
+        System.out.println("Second: " + second.get());
 
-        Report report = new Report(LocalDate.now(), loader.getLoadedCount(), loader.getSkippedCount(), analyzer.totalRevenue(sales), analyzer.topByRevenue(sales, 5), analyzer.categorySummaries(sales));
+        System.out.println(bookingSystem.reservations());
 
-        System.out.println("Łączny przychód: " + report.totalRevenue());
-        System.out.println("Najlepszy dzień: " + analyzer.bestSellingDay(sales).orElseThrow());
-        System.out.println("Przychody: " + analyzer.revenueByCategory(sales));
-        System.out.println("Średnie ceny: " + analyzer.averagePriceByCategory(sales));
+        executor.shutdown();
+    }
 
-        // CZĘŚĆ 3
+    private static void testOrderProcessor() throws Exception {
 
-        ReportService service = new ReportService();
+        System.out.println("\n=== ORDER PROCESSOR ===");
 
-        service.exportJson(report, json);
-        service.exportCsv(report.categories(), csv);
+        OrderProcessor processor = new OrderProcessor(4);
 
-        Report loaded = service.loadReport(json);
+        try {
+            List<OrderResult> results =
+                    processor.processAll(createOrders());
 
-        if (loaded.totalRevenue().compareTo(report.totalRevenue()) != 0) {
-            throw new IllegalStateException("Przychód zmienił się po odczycie raportu");
+            results.forEach(System.out::println);
+        } finally {
+            processor.shutdown();
         }
+    }
 
-        System.out.println("Przychód po odczycie JSON jest zgodny.");
+    private static void testAsyncProcessor() {
 
-        // CZĘŚĆ 4
+        System.out.println("\n=== ASYNC PROCESSOR ===");
 
-        Files.writeString(api, """
-                {
-                  "status": "ok",
-                  "meta": {
-                    "requestId": "abc-123",
-                    "durationMs": 42
-                  },
-                  "data": {
-                    "sales": [
-                      {
-                        "date": "2026-01-01",
-                        "productId": 1,
-                        "productName": "Mysz",
-                        "category": "Elektronika",
-                        "quantity": 2,
-                        "unitPrice": 99.99
-                      },
-                      {
-                        "date": "2026-01-02",
-                        "productId": 2,
-                        "productName": "Biurko",
-                        "category": "Meble",
-                        "quantity": 1,
-                        "unitPrice": 800.00
-                      },
-                      {
-                        "date": "2026-01-03",
-                        "productId": 3,
-                        "productName": "Piłka",
-                        "category": "Sport",
-                        "quantity": 3,
-                        "unitPrice": 49.50
-                      }
-                    ]
-                  }
-                }
-                """);
+        OrderAsyncProcessor processor = new OrderAsyncProcessor(4);
 
-        List<Sale> apiSales = service.readFromApiResponse(api);
+        try {
+            List<Order> orders = createOrders();
 
-        System.out.println("Liczba sprzedaży z API: " + apiSales.size());
+            System.out.println(
+                    processor.processAsync(orders.get(0)).join()
+            );
 
-        apiSales.forEach(System.out::println);
+            System.out.println(
+                    processor.buildSummary(orders.get(0)).join()
+            );
+
+            List<OrderResult> results =
+                    processor.processAllAsync(orders);
+
+            results.forEach(System.out::println);
+
+        } finally {
+            processor.shutdown();
+        }
+    }
+
+    private static List<Order> createOrders() {
+
+        List<Order> orders = new ArrayList<>();
+
+        orders.add(new Order("1", "Alice", new BigDecimal("100")));
+        orders.add(new Order("2", "Bob", new BigDecimal("200")));
+        orders.add(new Order("3", "Charlie", new BigDecimal("300")));
+        orders.add(new Order("4", "David", new BigDecimal("400")));
+
+        return orders;
     }
 }

@@ -1,9 +1,4 @@
-import java.time.LocalDate;
-import java.util.List;
+import java.math.BigDecimal;
 
-public record Order(String id, String customer, LocalDate date, List<OrderLine> lines) {
-
-    public Order {
-        lines = List.copyOf(lines);
-    }
+public record Order(String id, String customer, BigDecimal amount) {
 }
